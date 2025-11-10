@@ -1,0 +1,827 @@
+<div class="container-fluid fade-in-up mt-4">
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2><i class="bi bi-box-seam-fill"></i> <%= material.designation %></h2>
+        <a href="/materials" class="btn btn-secondary">
+          <i class="bi bi-arrow-left"></i> Retour
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Basic Information Section -->
+  <div class="row mb-4">
+    <div class="col-md-6">
+      <div class="card medical-card">
+        <div class="card-header bg-medical-primary text-white">
+          <h5 class="mb-0"><i class="bi bi-info-circle-fill"></i> Informations de base</h5>
+        </div>
+        <div class="card-body">
+          <div class="row mb-3">
+            <div class="col-5"><strong>Code:</strong></div>
+            <div class="col-7"><code><%= material.code %></code></div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-5"><strong>Code à barres:</strong></div>
+            <div class="col-7"><%= material.barcode || 'N/A' %></div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-5"><strong>Description:</strong></div>
+            <div class="col-7"><%= material.description || 'N/A' %></div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-5"><strong>Catégorie:</strong></div>
+            <div class="col-7">
+              <span class="badge bg-info"><%= material.category ? material.category.designation : 'N/A' %></span>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-5"><strong>Spécialités:</strong></div>
+            <div class="col-7">
+              <% if (material.specialties && material.specialties.length > 0) { %>
+                <% material.specialties.forEach(specialty => { %>
+                  <span class="badge bg-secondary"><%= specialty.name %></span>
+                <% }) %>
+              <% } else { %>
+                <span class="text-muted">Aucune</span>
+              <% } %>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-5"><strong>Unité:</strong></div>
+            <div class="col-7"><%= material.unitOfMeasure %></div>
+          </div>
+          <div class="row">
+            <div class="col-5"><strong>Taille du paquet:</strong></div>
+            <div class="col-7"><%= material.packSize %></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Supplier & Manufacturer -->
+    <div class="col-md-6">
+      <div class="card medical-card">
+        <div class="card-header bg-medical-success text-white">
+          <h5 class="mb-0"><i class="bi bi-building"></i> Fournisseur & Fabricant</h5>
+        </div>
+        <div class="card-body">
+          <h6 class="mb-3">Fabricant</h6>
+          <div class="row mb-2">
+            <div class="col-5"><strong>Nom:</strong></div>
+            <div class="col-7"><%= material.manufacturer.name || 'N/A' %></div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-5"><strong>Contact:</strong></div>
+            <div class="col-7"><%= material.manufacturer.contact || 'N/A' %></div>
+          </div>
+
+          <hr>
+
+          <h6 class="mb-3">Fournisseur</h6>
+          <div class="row mb-2">
+            <div class="col-5"><strong>Nom:</strong></div>
+            <div class="col-7"><%= material.supplier.name || 'N/A' %></div>
+          </div>
+          <div class="row mb-2">
+            <div class="col-5"><strong>Contact:</strong></div>
+            <div class="col-7"><%= material.supplier.contact || 'N/A' %></div>
+          </div>
+          <div class="row">
+            <div class="col-5"><strong>No. Compte:</strong></div>
+            <div class="col-7"><%= material.supplier.accountNumber || 'N/A' %></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stock & Inventory Section -->
+  <div class="row mb-4">
+    <div class="col-md-6">
+      <div class="card medical-card">
+        <div class="card-header bg-medical-warning text-white">
+          <h5 class="mb-0"><i class="bi bi-boxes"></i> État du stock</h5>
+        </div>
+        <div class="card-body">
+          <div class="row mb-3">
+            <div class="col-6">
+              <small class="text-muted">Stock actuel</small>
+              <h5 class="text-primary"><%= stockSummary.currentStock %></h5>
+            </div>
+            <div class="col-6">
+              <small class="text-muted">Stock réservé</small>
+              <h5 class="text-warning"><%= stockSummary.reservedStock %></h5>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-6">
+              <small class="text-muted">Stock disponible</small>
+              <h5 class="<%= stockSummary.availableStock >= stockSummary.reorderPoint ? 'text-success' : 'text-danger' %>">
+                <%= stockSummary.availableStock %>
+              </h5>
+            </div>
+            <div class="col-6">
+              <small class="text-muted">Stock minimum</small>
+              <h5 class="text-secondary"><%= stockSummary.minimumStock %></h5>
+            </div>
+          </div>
+          <hr>
+          <div class="row mb-2">
+            <div class="col-6">Point de réapprovisionnement:</div>
+            <div class="col-6 text-end"><strong><%= stockSummary.reorderPoint %></strong></div>
+          </div>
+          <div class="row mb-2">
+            <div class="col-6">Stock maximum:</div>
+            <div class="col-6 text-end"><strong><%= stockSummary.maximumStock %></strong></div>
+          </div>
+          <div class="row">
+            <div class="col-6">État:</div>
+            <div class="col-6 text-end">
+              <% if (stockSummary.needsReorder) { %>
+                <span class="badge bg-danger">À réapprovisionner</span>
+              <% } else { %>
+                <span class="badge bg-success">OK</span>
+              <% } %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pricing Section -->
+    <div class="col-md-6">
+      <div class="card medical-card">
+        <div class="card-header bg-medical-info text-white">
+          <h5 class="mb-0"><i class="bi bi-currency-dollar"></i> Tarification</h5>
+        </div>
+        <div class="card-body">
+          <div class="row mb-3">
+            <div class="col-6">
+              <small class="text-muted"><i class="bi bi-tag-fill text-success"></i> Prix d'achat</small>
+              <h5 class="text-success"><%= material.pricing.purchasePrice.toFixed(2) %> DA</h5>
+            </div>
+            <div class="col-6">
+              <small class="text-muted"><i class="bi bi-percent text-primary"></i> Prix de vente</small>
+              <h5 class="text-primary"><%= material.pricing.sellingPrice.toFixed(2) %> DA</h5>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-6">
+              <small class="text-muted"><i class="bi bi-percent"></i> TVA</small>
+              <h5><%= material.pricing.vat %>%</h5>
+            </div>
+          </div>
+          <hr>
+          <div class="row mb-2">
+            <div class="col-6">Marge bénéficiaire:</div>
+            <div class="col-6 text-end">
+              <strong>
+                <%= ((material.pricing.sellingPrice - material.pricing.purchasePrice) / material.pricing.purchasePrice * 100).toFixed(1) %>%
+              </strong>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-6"><i class="bi bi-graph-up text-info"></i> Prix moyen pondéré:</div>
+            <div class="col-6 text-end"><strong><%= material.weightedAveragePrice.toFixed(2) %> DA</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Batch Statistics -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card medical-card">
+        <div class="card-header bg-medical-primary text-white">
+          <h5 class="mb-0"><i class="bi bi-collection-fill"></i> Statistiques des lots</h5>
+        </div>
+        <div class="card-body">
+          <div class="row text-center">
+            <div class="col-md-3 mb-3">
+              <div class="stat-box">
+                <h5 class="text-primary"><i class="bi bi-collection-fill"></i> <%= batchStats.totalBatches %></h5>
+                <small class="text-muted">Total des lots</small>
+              </div>
+            </div>
+            <div class="col-md-3 mb-3">
+              <div class="stat-box">
+                <h5 class="text-success"><i class="bi bi-check-circle-fill"></i> <%= batchStats.activeBatches %></h5>
+                <small class="text-muted">Lots actifs</small>
+              </div>
+            </div>
+            <div class="col-md-3 mb-3">
+              <div class="stat-box">
+                <h5 class="text-warning"><i class="bi bi-exclamation-circle-fill"></i> <%= batchStats.quarantineBatches %></h5>
+                <small class="text-muted">En quarantaine</small>
+              </div>
+            </div>
+            <div class="col-md-3 mb-3">
+              <div class="stat-box">
+                <h5 class="text-danger"><i class="bi bi-clock-history"></i> <%= batchStats.expiringBatches %></h5>
+                <small class="text-muted">Expiration prévue (30j)</small>
+              </div>
+            </div>
+          </div>
+          <div class="row text-center">
+            <div class="col-md-3 mb-3">
+              <div class="stat-box">
+                <h5 class="text-secondary"><i class="bi bi-x-circle-fill"></i> <%= batchStats.expiredBatches %></h5>
+                <small class="text-muted">Expiré</small>
+              </div>
+            </div>
+            <div class="col-md-3 mb-3">
+              <div class="stat-box">
+                <h5 class="text-info"><%= batchStats.recalledBatches %></h5>
+                <small class="text-muted">Rappelé</small>
+              </div>
+            </div>
+            <div class="col-md-3 mb-3">
+              <div class="stat-box">
+                <h5 class="text-dark"><%= batchStats.consumedBatches %></h5>
+                <small class="text-muted">Consommé</small>
+              </div>
+            </div>
+            <div class="col-md-3 mb-3">
+              <div class="stat-box">
+                <h5 class="text-muted">-</h5>
+                <small class="text-muted">-</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Usage Statistics -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card medical-card">
+        <div class="card-header bg-medical-success text-white">
+          <h5 class="mb-0"><i class="bi bi-graph-up"></i> Consommation</h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-3 mb-3">
+              <small class="text-muted"><i class="bi bi-graph-up text-info"></i> Utilisation moyenne mensuelle</small>
+              <h5><%= usageStats.averageMonthlyUsage %></h5>
+            </div>
+            <div class="col-md-3 mb-3">
+              <small class="text-muted"><i class="bi bi-calendar-month text-warning"></i> Utilisé ce mois</small>
+              <h5><%= usageStats.totalUsedThisMonth %></h5>
+            </div>
+            <div class="col-md-3 mb-3">
+              <small class="text-muted"><i class="bi bi-calendar-year text-success"></i> Utilisé cette année</small>
+              <h5><%= usageStats.totalUsedThisYear %></h5>
+            </div>
+            <div class="col-md-3 mb-3">
+              <small class="text-muted"><i class="bi bi-clock-fill text-danger"></i> Dernière utilisation</small>
+              <h5>
+                <% if (usageStats.lastUsedDate) { %>
+                  <%= new Date(usageStats.lastUsedDate).toLocaleDateString('fr-FR') %>
+                <% } else { %>
+                  N/A
+                <% } %>
+              </h5>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lot Batches Table -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card medical-card">
+        <div class="card-header bg-gradient bg-medical-primary text-white d-flex justify-content-between align-items-center">
+          <h5 class="mb-0"><i class="bi bi-list"></i> Historique des arrivages et des lots</h5>
+          <button type="button" class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#addArrivalModal" title="Ajouter un nouvel arrivage">
+            <i class="bi bi-plus-circle-fill"></i> Nouvel arrivage
+          </button>
+        </div>
+        <div class="card-body">
+          <% if (material.lotBatches && material.lotBatches.length > 0) { %>
+            <div class="table-responsive">
+              <table class="table table-hover medical-table">
+                <thead class="table-light">
+                  <tr>
+                    <th><i class="bi bi-tag-fill"></i> No. Lot</th>
+                    <th><i class="bi bi-boxes"></i> Quantité</th>
+                    <th><i class="bi bi-calendar-event"></i> Date d'arrivage</th>
+                    <th><i class="bi bi-gear"></i> Fabrication</th>
+                    <th><i class="bi bi-calendar-x"></i> Expiration</th>
+                    <th><i class="bi bi-shield-check"></i> Stérilisation</th>
+                    <th><i class="bi bi-flag-fill"></i> État</th>
+                    <th><i class="bi bi-hourglass-end"></i> Jours avant expiration</th>
+                    <th class="text-center"><i class="bi bi-sliders"></i> Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% material.lotBatches.forEach((batch, index) => {
+                    const expiryDate = new Date(batch.expiryDate);
+                    const today = new Date();
+                    const daysUntilExpiry = Math.ceil((expiryDate - today) / (1000 * 60 * 60 * 24));
+                    let statusBadge = '';
+                    let statusColor = '';
+
+                    if (batch.status === 'available') {
+                      statusBadge = 'Disponible';
+                      statusColor = 'bg-success';
+                    } else if (batch.status === 'quarantine') {
+                      statusBadge = 'Quarantaine';
+                      statusColor = 'bg-warning';
+                    } else if (batch.status === 'expired') {
+                      statusBadge = 'Expiré';
+                      statusColor = 'bg-danger';
+                    } else if (batch.status === 'recalled') {
+                      statusBadge = 'Rappelé';
+                      statusColor = 'bg-info';
+                    } else if (batch.status === 'consumed') {
+                      statusBadge = 'Consommé';
+                      statusColor = 'bg-secondary';
+                    }
+
+                    let expiryBadge = '';
+                    if (batch.status === 'available' && daysUntilExpiry <= 30 && daysUntilExpiry > 0) {
+                      expiryBadge = 'bg-warning';
+                    } else if (batch.status === 'available' && daysUntilExpiry <= 0) {
+                      expiryBadge = 'bg-danger';
+                    }
+                  %>
+                    <tr>
+                      <td>
+                        <code class="text-info"><%= batch.lotNumber %></code>
+                      </td>
+                      <td>
+                        <span class="badge bg-light text-dark"><%= batch.quantity %></span>
+                      </td>
+                      <td><%= new Date(batch.receivedDate).toLocaleDateString('fr-FR') %></td>
+                      <td>
+                        <% if (batch.manufactureDate) { %>
+                          <%= new Date(batch.manufactureDate).toLocaleDateString('fr-FR') %>
+                        <% } else { %>
+                          <span class="text-muted">N/A</span>
+                        <% } %>
+                      </td>
+                      <td>
+                        <% if (batch.expiryDate) { %>
+                          <%= new Date(batch.expiryDate).toLocaleDateString('fr-FR') %>
+                        <% } else { %>
+                          <span class="text-muted">N/A</span>
+                        <% } %>
+                      </td>
+                      <td>
+                        <% if (batch.sterilizationDate) { %>
+                          <%= new Date(batch.sterilizationDate).toLocaleDateString('fr-FR') %>
+                        <% } else { %>
+                          <span class="text-muted">N/A</span>
+                        <% } %>
+                      </td>
+                      <td>
+                        <span class="badge <%= statusColor %>"><%= statusBadge %></span>
+                      </td>
+                      <td>
+                        <% if (batch.status === 'available' && batch.expiryDate) { %>
+                          <span class="badge <%= expiryBadge %>">
+                            <%= daysUntilExpiry > 0 ? daysUntilExpiry + ' jours' : 'Expiré' %>
+                          </span>
+                        <% } else { %>
+                          <span class="text-muted">N/A</span>
+                        <% } %>
+                      </td>
+                      <td class="text-center">
+                        <div class="btn-group btn-group-sm" role="group">
+                          <button type="button" class="btn btn-outline-primary btn-sm" 
+                                  data-bs-toggle="modal" data-bs-target="#updateStatusModal"
+                                  data-index="<%= index %>"
+                                  data-status="<%= batch.status %>"
+                                  title="Modifier le statut">
+                            <i class="bi bi-arrow-repeat"></i>
+                          </button>
+                          <button type="button" class="btn btn-outline-danger btn-sm"
+                                  data-bs-toggle="modal" data-bs-target="#deleteArrivalModal"
+                                  data-index="<%= index %>"
+                                  data-lot-number="<%= batch.lotNumber %>"
+                                  data-quantity="<%= batch.quantity %>"
+                                  title="Supprimer ce lot">
+                            <i class="bi bi-trash"></i>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          <% } else { %>
+            <div class="alert alert-info d-flex align-items-center">
+              <i class="bi bi-info-circle-fill me-2"></i>
+              <div>
+                <strong>Aucun lot enregistré</strong><br>
+                <small>Cliquez sur "Nouvel arrivage" pour enregistrer le premier lot de ce matériel.</small>
+              </div>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Price History -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card medical-card">
+        <div class="card-header bg-medical-success text-white">
+          <h5 class="mb-0"><i class="bi bi-clock-history"></i> Historique des prix</h5>
+        </div>
+        <div class="card-body">
+          <% if (material.pricing.priceHistory && material.pricing.priceHistory.length > 0) { %>
+            <div class="table-responsive">
+              <table class="table table-sm medical-table">
+                <thead>
+                  <tr>
+                    <th><i class="bi bi-currency-dollar"></i> Prix</th>
+                    <th><i class="bi bi-calendar-event"></i> Date effective</th>
+                    <th><i class="bi bi-person-fill"></i> Modifié par</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% material.pricing.priceHistory.forEach(history => { %>
+                    <tr>
+                      <td><%= history.price.toFixed(2) %> DA</td>
+                      <td>
+                        <% if (history.effectiveDate) { %>
+                          <%= new Date(history.effectiveDate).toLocaleDateString('fr-FR') %>
+                        <% } else { %>
+                          N/A
+                        <% } %>
+                      </td>
+                      <td>
+                        <%= history.changedBy ? history.changedBy.name : 'Système' %>
+                      </td>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          <% } else { %>
+            <div class="alert alert-info">
+              <i class="bi bi-info-circle"></i> Aucun historique de prix disponible.
+            </div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tracking Requirements -->
+  <div class="row mb-4">
+    <div class="col-md-6">
+      <div class="card medical-card">
+        <div class="card-header bg-medical-warning text-white">
+          <h5 class="mb-0"><i class="bi bi-shield-check"></i> Exigences de suivi</h5>
+        </div>
+        <div class="card-body">
+          <div class="row mb-2">
+            <div class="col-8">Nécessite numéro de lot:</div>
+            <div class="col-4 text-end">
+              <% if (material.tracking.requiresLotNumber) { %>
+                <span class="badge bg-success">Oui</span>
+              <% } else { %>
+                <span class="badge bg-secondary">Non</span>
+              <% } %>
+            </div>
+          </div>
+          <div class="row mb-2">
+            <div class="col-8">Nécessite date d'expiration:</div>
+            <div class="col-4 text-end">
+              <% if (material.tracking.requiresExpiryDate) { %>
+                <span class="badge bg-success">Oui</span>
+              <% } else { %>
+                <span class="badge bg-secondary">Non</span>
+              <% } %>
+            </div>
+          </div>
+          <div class="row mb-2">
+            <div class="col-8">Nécessite stérilisation:</div>
+            <div class="col-4 text-end">
+              <% if (material.tracking.requiresSterilization) { %>
+                <span class="badge bg-success">Oui</span>
+              <% } else { %>
+                <span class="badge bg-secondary">Non</span>
+              <% } %>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-8">Contrôle de température:</div>
+            <div class="col-4 text-end">
+              <% if (material.tracking.temperatureControlled) { %>
+                <span class="badge bg-success">Oui</span>
+              <% } else { %>
+                <span class="badge bg-secondary">Non</span>
+              <% } %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Compliance -->
+    <div class="col-md-6">
+      <div class="card medical-card">
+        <div class="card-header bg-medical-info text-white">
+          <h5 class="mb-0"><i class="bi bi-check-circle"></i> Conformité</h5>
+        </div>
+        <div class="card-body">
+          <div class="row mb-2">
+            <div class="col-8">Approuvé FDA:</div>
+            <div class="col-4 text-end">
+              <% if (material.compliance.fdaApproved) { %>
+                <span class="badge bg-success">Oui</span>
+              <% } else { %>
+                <span class="badge bg-secondary">Non</span>
+              <% } %>
+            </div>
+          </div>
+          <div class="row mb-2">
+            <div class="col-8">Marqué CE:</div>
+            <div class="col-4 text-end">
+              <% if (material.compliance.ceMarked) { %>
+                <span class="badge bg-success">Oui</span>
+              <% } else { %>
+                <span class="badge bg-secondary">Non</span>
+              <% } %>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-8">Numéro réglementaire:</div>
+            <div class="col-4 text-end">
+              <%= material.compliance.regulatoryNumber || 'N/A' %>
+            </div>
+          </div>
+          <% if (material.compliance.classifications && material.compliance.classifications.length > 0) { %>
+            <h6>Classifications:</h6>
+            <div>
+              <% material.compliance.classifications.forEach(classification => { %>
+                <span class="badge bg-light text-dark"><%= classification %></span>
+              <% }) %>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action Buttons -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="btn-group w-100" role="group">
+        <button type="button" class="btn btn-medical-warning" data-bs-toggle="modal" data-bs-target="#editMaterialModal"
+                data-id="<%= material._id %>"
+                data-code="<%= material.code %>"
+                data-designation="<%= material.designation %>"
+                data-description="<%= material.description || '' %>"
+                data-category="<%= material.category ? material.category._id : '' %>"
+                data-specialties="<%= material.specialties ? material.specialties.map(s => s._id).join(',') : '' %>">
+          <i class="bi bi-pencil-square"></i> Modifier
+        </button>
+        <a href="/materials" class="btn btn-secondary">
+          <i class="bi bi-arrow-left"></i> Retour à la liste
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Include edit and delete modals -->
+<%- include('edit', { specialties: specialties, categories: categories }) %>
+
+<!-- Include arrivals modals -->
+<%- include('arrivals-modals') %>
+
+<style>
+  /* Statistics Box */
+  .stat-box {
+    padding: 15px;
+    background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+    border-radius: 12px;
+    margin-bottom: 10px;
+    border: 1px solid #e9ecef;
+    transition: all 0.3s ease;
+  }
+
+  .stat-box:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+
+  /* Medical Cards */
+  .medical-card {
+    border: none;
+    border-left: 5px solid #0d6efd;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    border-radius: 8px;
+    transition: all 0.3s ease;
+  }
+
+  .medical-card:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  }
+
+  .medical-card .card-header {
+    font-weight: 600;
+    border-radius: 7px 7px 0 0;
+    background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+  }
+
+  .medical-card .card-header.bg-medical-success {
+    background: linear-gradient(135deg, #198754 0%, #146c43 100%) !important;
+  }
+
+  .medical-card .card-header.bg-medical-warning {
+    background: linear-gradient(135deg, #ffc107 0%, #e6b800 100%) !important;
+  }
+
+  .medical-card .card-header.bg-medical-info {
+    background: linear-gradient(135deg, #0dcaf0 0%, #0b5ed7 100%) !important;
+  }
+
+  .medical-card .card-header.bg-medical-danger {
+    background: linear-gradient(135deg, #dc3545 0%, #bd2130 100%) !important;
+  }
+
+  /* Code Styling */
+  code {
+    background-color: #f1f3f5;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    border: 1px solid #dee2e6;
+  }
+
+  code.text-info {
+    color: #0d6efd !important;
+  }
+
+  /* Medical Table */
+  .medical-table {
+    margin-bottom: 0;
+  }
+
+  .medical-table thead {
+    background-color: #f8f9fa;
+  }
+
+  .medical-table tbody tr {
+    border-bottom: 1px solid #dee2e6;
+    transition: all 0.2s ease;
+  }
+
+  .medical-table tbody tr:hover {
+    background-color: #f8f9fa;
+  }
+
+  .medical-table code {
+    display: inline-block;
+    padding: 4px 8px;
+  }
+
+  /* Button Styling */
+  .btn-medical-success {
+    background: linear-gradient(135deg, #198754 0%, #146c43 100%);
+    border: none;
+  }
+
+  .btn-medical-success:hover {
+    background: linear-gradient(135deg, #146c43 0%, #0f472d 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(25, 135, 84, 0.3);
+  }
+
+  .btn-medical-warning {
+    background: linear-gradient(135deg, #ffc107 0%, #e6b800 100%);
+    border: none;
+    color: #000;
+  }
+
+  .btn-medical-warning:hover {
+    background: linear-gradient(135deg, #e6b800 0%, #d4a000 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 193, 7, 0.3);
+    color: #000;
+  }
+
+  .btn-medical-info {
+    background: linear-gradient(135deg, #0dcaf0 0%, #0b5ed7 100%);
+    border: none;
+  }
+
+  .btn-medical-info:hover {
+    background: linear-gradient(135deg, #0b5ed7 0%, #0956ca 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(13, 202, 240, 0.3);
+  }
+
+  .btn-medical-danger {
+    background: linear-gradient(135deg, #dc3545 0%, #bd2130 100%);
+    border: none;
+  }
+
+  .btn-medical-danger:hover {
+    background: linear-gradient(135deg, #bd2130 0%, #a71d2a 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+  }
+
+  .btn-medical-primary {
+    background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+    border: none;
+  }
+
+  .btn-medical-primary:hover {
+    background: linear-gradient(135deg, #0a58ca 0%, #084298 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(13, 110, 253, 0.3);
+  }
+
+  /* Badge Enhancements */
+  .badge {
+    padding: 0.5rem 0.75rem;
+    font-weight: 500;
+    border-radius: 6px;
+  }
+
+  /* Alert Enhancements */
+  .alert {
+    border-radius: 8px;
+    border: none;
+  }
+
+  .alert-info {
+    background-color: #d1ecf1;
+    color: #0c5460;
+  }
+
+  .alert-warning {
+    background-color: #fff3cd;
+    color: #856404;
+  }
+
+  .alert-danger {
+    background-color: #f8d7da;
+    color: #721c24;
+  }
+
+  /* Modal Enhancements */
+  .modal-header {
+    border-bottom: 2px solid rgba(0, 0, 0, 0.1);
+  }
+
+  .modal-content {
+    border-radius: 12px;
+    border: none;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+  }
+
+  /* Gradient Background */
+  .bg-gradient {
+    background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+  }
+
+  /* Responsive Adjustments */
+  @media (max-width: 768px) {
+    .stat-box {
+      text-align: center;
+    }
+
+    .btn-group-sm > .btn {
+      padding: 0.25rem 0.5rem;
+      font-size: 0.75rem;
+    }
+
+    .medical-table {
+      font-size: 0.875rem;
+    }
+  }
+
+  /* Animation */
+  .fade-in-up {
+    animation: fadeInUp 0.5s ease-out;
+  }
+
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+</style>

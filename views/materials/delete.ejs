@@ -1,0 +1,19 @@
+<div class="modal fade medical-modal" id="deleteMaterialModal" tabindex="-1">
+  <div class="modal-dialog">
+    <form action="/materials/delete" method="POST" class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-trash"></i> Supprimer le matériel</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="delete-id" name="id">
+        <p>Êtes-vous sûr de vouloir supprimer <strong><span id="delete-designation"></span></strong>?</p>
+        <p class="text-danger"><i class="bi bi-exclamation-triangle"></i> Cela affectera le suivi des stocks!</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+        <button type="submit" class="btn btn-medical-danger">Supprimer</button>
+      </div>
+    </form>
+  </div>
+</div>

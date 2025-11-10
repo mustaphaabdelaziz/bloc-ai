@@ -1,0 +1,124 @@
+<div class="modal fade" id="editSurgeonModal" tabindex="-1" aria-labelledby="editSurgeonModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content medical-modal">
+      <div class="modal-header medical-modal-header">
+        <h5 class="modal-title" id="editSurgeonModalLabel">
+          <i class="bi bi-pencil-square me-2"></i>Modifier le chirurgien
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+  <form id="editSurgeonForm" action="/surgeons/edit" method="POST" class="modal-content" novalidate>
+        <div class="modal-body">
+          <input type="hidden" id="edit-id" name="id">
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="edit-email" class="form-label fw-semibold">
+                <i class="bi bi-envelope-fill me-1 text-primary"></i>E-mail
+              </label>
+              <input type="email" id="edit-email" name="email" class="form-control medical-input" placeholder="Entrez l'e-mail" required>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="edit-dob" class="form-label fw-semibold">Date de naissance</label>
+              <input type="date" id="edit-dob" name="dateOfBirth" class="form-control medical-input" required>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="edit-code" class="form-label fw-semibold">
+                <i class="bi bi-tag-fill me-1 text-primary"></i>Code du chirurgien
+              </label>
+              <input type="text" id="edit-code" name="code" class="form-control medical-input"
+                     placeholder="Entrez le code du chirurgien" required>
+              <div class="form-text">Identifiant unique du chirurgien</div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label for="edit-specialty" class="form-label fw-semibold">
+                <i class="bi bi-stethoscope me-1 text-primary"></i>Spécialité médicale
+              </label>
+              <select id="edit-specialty" name="specialty" class="form-select medical-input" required>
+                <option value="" disabled>Sélectionner la spécialité</option>
+                <% specialties.forEach(sp => { %>
+                  <option value="<%= sp._id %>"><%= sp.name %></option>
+                <% }) %>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="edit-firstname" class="form-label fw-semibold">
+                <i class="bi bi-person-fill me-1 text-primary"></i>Prénom
+              </label>
+              <input type="text" id="edit-firstname" name="firstName" class="form-control medical-input"
+                     placeholder="Entrez le prénom" required>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label for="edit-lastname" class="form-label fw-semibold">
+                <i class="bi bi-person-fill me-1 text-primary"></i>Nom de famille
+              </label>
+              <input type="text" id="edit-lastname" name="lastName" class="form-control medical-input"
+                     placeholder="Entrez le nom de famille" required>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="edit-phone" class="form-label fw-semibold">
+              <i class="bi bi-telephone-fill me-1 text-primary"></i>Numéro de téléphone
+            </label>
+            <input type="tel" id="edit-phone" name="phone" class="form-control medical-input"
+                   placeholder="Entrez le numéro de téléphone" required>
+          </div>
+
+          <div class="mb-3">
+            <label for="edit-contract" class="form-label fw-semibold">
+              <i class="bi bi-file-earmark-text-fill me-1 text-primary"></i>Type de contrat
+            </label>
+            <select id="edit-contract" name="contractType" class="form-select medical-input" required>
+              <option value="" disabled>Sélectionner le type de contrat</option>
+              <option value="allocation">Allocation Based</option>
+              <option value="percentage">Percentage Based</option>
+            </select>
+            <div class="form-text">Détermine la méthode de compensation du chirurgien</div>
+          </div>
+
+          <div class="mb-3 border-top pt-3 contract-details">
+            <h6 class="mb-2">Détails du contrat</h6>
+            <div class="row">
+              <div class="col-md-3 mb-2">
+                <label class="form-label">Taux d'allocation (par heure)</label>
+                <input type="number" step="0.01" id="edit-allocation" name="contractDetails[allocationRate]" class="form-control medical-input" placeholder="Taux d'allocation">
+              </div>
+              <div class="col-md-3 mb-2">
+                <label class="form-label">Taux de pourcentage (%)</label>
+                <input type="number" step="0.01" id="edit-percentage" name="contractDetails[percentageRate]" class="form-control medical-input" placeholder="Taux de pourcentage">
+              </div>
+              <div class="col-md-3 mb-2">
+                <label class="form-label">Salaire fixe</label>
+                <input type="number" step="0.01" id="edit-fixed" name="contractDetails[fixedSalary]" class="form-control medical-input" placeholder="Salaire mensuel fixe">
+              </div>
+              <div class="col-md-3 mb-2">
+                <label class="form-label">Contrat valide à partir du</label>
+                <input type="date" id="edit-validfrom" name="contractDetails[validFrom]" class="form-control medical-input">
+              </div>
+            </div>
+          </div>
+          <div class="alert alert-danger d-none form-errors" role="alert"></div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+            <i class="bi bi-x-lg me-1"></i>Annuler
+          </button>
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check-lg me-1"></i>Mettre à jour le chirurgien
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

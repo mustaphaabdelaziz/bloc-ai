@@ -1,0 +1,44 @@
+<div class="modal fade" id="deleteSpecialtyModal" tabindex="-1" aria-labelledby="deleteSpecialtyModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content medical-modal">
+      <div class="modal-header medical-modal-header bg-danger">
+        <h5 class="modal-title" id="deleteSpecialtyModalLabel">
+          <i class="bi bi-exclamation-triangle-fill me-2"></i>Delete Specialty
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <form action="/specialties/delete" method="POST" class="modal-content">
+        <div class="modal-body text-center py-4">
+          <input type="hidden" id="delete-id" name="id">
+
+          <div class="mb-3">
+            <i class="bi bi-stethoscope text-danger" style="font-size: 3rem;"></i>
+          </div>
+
+          <h6 class="fw-bold text-dark mb-3">Confirm Deletion</h6>
+
+          <p class="text-muted mb-0">
+            Are you sure you want to delete specialty <strong><span id="delete-name" class="text-primary"></span></strong>?
+          </p>
+
+          <div class="alert alert-warning mt-3" role="alert">
+            <small class="fw-semibold">
+              <i class="bi bi-info-circle-fill me-1"></i>
+              This action cannot be undone. All associated surgeons and data will be affected.
+            </small>
+          </div>
+        </div>
+
+        <div class="modal-footer justify-content-center">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+            <i class="bi bi-x-lg me-1"></i>Cancel
+          </button>
+          <button type="submit" class="btn btn-danger">
+            <i class="bi bi-trash-fill me-1"></i>Delete Specialty
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

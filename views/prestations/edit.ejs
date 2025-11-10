@@ -1,0 +1,172 @@
+<div class="modal fade medical-modal" id="editPrestationModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <form action="/prestations/edit" method="POST" class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-pencil-square"></i> Edit Prestation</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="edit-id" name="id">
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Code</label>
+            <input type="text" id="edit-code" name="code" class="form-control medical-input" readonly>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Spécialité</label>
+            <select id="edit-specialty" name="specialty" class="form-select medical-input" required>
+              <% specialties.forEach(sp => { %>
+                <option value="<%= sp._id %>"><%= sp.name %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Désignation</label>
+            <input type="text" id="edit-designation" name="designation" class="form-control medical-input" required>
+          </div>
+          <div class="col-12 mb-3">
+            <label class="form-label">Description</label>
+            <textarea id="edit-description" name="description" class="form-control medical-input" rows="2"></textarea>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Durée (min)</label>
+            <input type="number" id="edit-duration" name="duration" class="form-control medical-input" required>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Prix HT (DA)</label>
+            <input type="text" id="edit-priceExcludingVAT" name="priceExcludingVAT" class="form-control medical-input" inputmode="decimal" required>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">TVA (%)</label>
+            <input type="number" id="edit-vat" name="vat" class="form-control medical-input" step="0.01">
+          </div>
+          <div class="col-12"><hr><h6>Gestion des Dépassements de Durée</h6></div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Unité de dépassement (minutes)</label>
+            <input type="number" id="edit-overtimeUnit" name="overtimeUnit" class="form-control medical-input" step="0.01">
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Frais par unité (DA)</label>
+            <input type="text" id="edit-costPerUnit" name="costPerUnit" class="form-control medical-input" inputmode="decimal">
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Frais Urgents (%)</label>
+            <input type="number" id="edit-emergencyFees" name="emergencyFees" class="form-control medical-input" step="0.01">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-medical-warning">Update Prestation</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // Currency formatter for Algerian DZ format
+  function formatDZCurrency(value) {
+    if (value === null || value === undefined || isNaN(value)) {
+      return '';
+    }
+    const num = parseFloat(value);
+    const parts = num.toFixed(2).split('.');
+    const integerPart = parts[0];
+    const decimalPart = parts[1] || '00';
+    const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    return `${formattedInteger},${decimalPart}`;
+  }
+
+  // Parse DZ formatted currency back to number
+  function parseDZCurrency(formattedValue) {
+    if (!formattedValue) return '';
+    return formattedValue.replace(/\s/g, '').replace(',', '.');
+  }
+
+  // Setup currency input formatting
+  function setupCurrencyInput(selector) {
+    const input = document.querySelector(selector);
+    if (!input) return;
+
+    input.addEventListener('input', function() {
+      let value = this.value;
+      
+      // Remove all non-numeric characters except dot
+      value = value.replace(/[^\d.]/g, '');
+      
+      // Ensure only one dot
+      const parts = value.split('.');
+      if (parts.length > 2) {
+        value = parts[0] + '.' + parts.slice(1).join('');
+      }
+      
+      // Update input with numeric value only
+      this.value = value;
+      
+      // Store for display purposes
+      if (value && !isNaN(value)) {
+        this.dataset.display = formatDZCurrency(value);
+      }
+    });
+
+    input.addEventListener('blur', function() {
+      // Format on blur for better display
+      if (this.value && !isNaN(this.value)) {
+        this.value = formatDZCurrency(this.value);
+      }
+    });
+
+    input.addEventListener('focus', function() {
+      // Convert back to numeric on focus for easy editing
+      const numericValue = parseDZCurrency(this.value);
+      this.value = numericValue;
+    });
+  }
+
+  // Get the form to convert formatted values back to numbers on submit
+  const form = document.querySelector('#editPrestationModal form');
+  if (form) {
+    form.addEventListener('submit', function(e) {
+      const priceInput = document.querySelector('#edit-priceExcludingVAT');
+      const costInput = document.querySelector('#edit-costPerUnit');
+      
+      if (priceInput && priceInput.value) {
+        const numericValue = parseDZCurrency(priceInput.value);
+        priceInput.value = numericValue;
+      }
+      if (costInput && costInput.value) {
+        const numericValue = parseDZCurrency(costInput.value);
+        costInput.value = numericValue;
+      }
+    });
+  }
+
+  // Format fields when modal opens with data
+  var editModal = document.getElementById('editPrestationModal');
+  editModal && editModal.addEventListener('show.bs.modal', function (event) {
+    var b = event.relatedTarget;
+    document.getElementById('edit-id').value = b.dataset.id || '';
+    document.getElementById('edit-code').value = b.dataset.code || '';
+    document.getElementById('edit-designation').value = b.dataset.designation || '';
+    document.getElementById('edit-description').value = b.dataset.description || '';
+    document.getElementById('edit-specialty').value = b.dataset.specialty || '';
+    document.getElementById('edit-duration').value = b.dataset.duration || '';
+    
+    // Set price field (numeric value first, will be formatted on blur)
+    const priceValue = b.dataset.priceexcludingvat || '';
+    document.getElementById('edit-priceExcludingVAT').value = priceValue;
+    
+    document.getElementById('edit-vat').value = b.dataset.vat || '';
+    
+    // Set costPerUnit field (numeric value first, will be formatted on blur)
+    const costValue = b.dataset.costperunit || '';
+    document.getElementById('edit-costPerUnit').value = costValue;
+    
+    document.getElementById('edit-emergencyFees').value = b.dataset.emergencyfees || '';
+    document.getElementById('edit-overtimeUnit').value = b.dataset.overtimeunit || '';
+  });
+
+  // Setup currency inputs
+  setupCurrencyInput('#edit-priceExcludingVAT');
+  setupCurrencyInput('#edit-costPerUnit');
+</script>

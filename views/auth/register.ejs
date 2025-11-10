@@ -1,0 +1,128 @@
+<!-- views/auth/register.ejs -->
+<div class="container fade-in-up">
+  <div class="row justify-content-center align-items-center min-vh-100 py-5">
+    <div class="col-md-8 col-lg-6">
+      <div class="text-center mb-5">
+        <div class="brand-icon mb-3">
+          <i class="bi bi-heart-pulse-fill" style="font-size: 4rem; color: var(--medical-primary);"></i>
+        </div>
+        <h1 class="h2 mb-2 medical-title">Join Our Medical Team</h1>
+        <p class="text-muted">Create your account to access the operating room management system</p>
+      </div>
+
+      <div class="medical-card p-4">
+        <div class="text-center mb-4">
+          <h2 class="h4 mb-3">Create New Account</h2>
+        </div>
+
+        <% if (error) { %>
+          <div class="alert alert-danger" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <%= error %>
+          </div>
+        <% } %>
+
+        <form action="/register" method="POST" novalidate>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="firstName" class="form-label fw-semibold">First Name</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-person-fill"></i></span>
+                <input type="text" name="firstName" id="firstName" class="form-control medical-input"
+                       placeholder="Enter first name" required>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="lastName" class="form-label fw-semibold">Last Name</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-person-fill"></i></span>
+                <input type="text" name="lastName" id="lastName" class="form-control medical-input"
+                       placeholder="Enter last name" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="username" class="form-label fw-semibold">Username</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-at"></i></span>
+              <input type="text" name="username" id="username" class="form-control medical-input"
+                     placeholder="Choose a username" required autocomplete="username">
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="email" class="form-label fw-semibold">Email Address</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-envelope-fill"></i></span>
+              <input type="email" name="email" id="email" class="form-control medical-input"
+                     placeholder="Enter email address" required autocomplete="email">
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="phone" class="form-label fw-semibold">Phone Number</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-telephone-fill"></i></span>
+                <input type="tel" name="phone" id="phone" class="form-control medical-input"
+                       placeholder="Enter phone number" required>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="role" class="form-label fw-semibold">Role</label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-person-badge-fill"></i></span>
+                <select name="role" id="role" class="form-select medical-input" required>
+                  <option value="" selected disabled>Select your role</option>
+                  <option value="admin">Administrator</option>
+                  <option value="ormanager">Operating Room Manager</option>
+                  <option value="surgeon">Surgeon</option>
+                  <option value="doctor">Doctor</option>
+                  <option value="purchaser">Purchaser</option>
+                  <option value="nurse">Nurse</option>
+                  <option value="anesthesiologist">Anesthesiologist</option>
+                  <option value="accountant">Accountant</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label for="password" class="form-label fw-semibold">Password</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+              <input type="password" name="password" id="password" class="form-control medical-input"
+                     placeholder="Create a strong password" required autocomplete="new-password">
+            </div>
+            <div class="form-text">
+              <small class="text-muted">Password must be at least 8 characters long</small>
+            </div>
+          </div>
+
+          <div class="d-grid mb-4">
+            <button type="submit" class="btn btn-success btn-lg">
+              <i class="bi bi-person-plus-fill me-2"></i>
+              Create Account
+            </button>
+          </div>
+        </form>
+
+        <div class="text-center">
+          <p class="mb-2 text-muted">Already have an account?</p>
+          <a href="/login" class="btn btn-outline-primary">
+            <i class="bi bi-box-arrow-in-right me-2"></i>
+            Sign In
+          </a>
+        </div>
+      </div>
+
+      <div class="text-center mt-4">
+        <small class="text-muted">
+          <i class="bi bi-shield-check me-1"></i>
+          Your information is secure and HIPAA compliant
+        </small>
+      </div>
+    </div>
+  </div>
+</div>

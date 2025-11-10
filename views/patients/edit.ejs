@@ -1,0 +1,133 @@
+<div class="modal fade medical-modal" id="editPatientModal" tabindex="-1" aria-labelledby="editPatientModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <form action="/patients/edit" method="POST" class="modal-content" novalidate>
+      <div class="modal-header">
+        <h5 class="modal-title" id="editPatientModalLabel"><i class="bi bi-pencil-square"></i> Edit Patient</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="edit-id" name="id">
+        <div class="row">
+          <!-- Personal Demographics Section -->
+          <div class="col-12"><h6><i class="bi bi-person-fill"></i> Personal Demographics</h6><hr></div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label medical-label" for="edit-firstname">First Name <span class="text-danger">*</span></label>
+            <input type="text" id="edit-firstname" name="firstName" class="form-control medical-input" required>
+            <div class="invalid-feedback">Please provide a first name.</div>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label medical-label" for="edit-lastname">Last Name <span class="text-danger">*</span></label>
+            <input type="text" id="edit-lastname" name="lastName" class="form-control medical-input" required>
+            <div class="invalid-feedback">Please provide a last name.</div>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label medical-label" for="edit-middlename">Middle Name</label>
+            <input type="text" id="edit-middlename" name="middleName" class="form-control medical-input">
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label medical-label" for="edit-fathersname">Father's Name</label>
+            <input type="text" id="edit-fathersname" name="fathersName" class="form-control medical-input">
+          </div>
+
+          <!-- Identifiers Section -->
+          <div class="col-12"><h6><i class="bi bi-card-text"></i> Identifiers</h6><hr></div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label medical-label" for="edit-mrn">Medical Record Number</label>
+            <input type="text" id="edit-mrn" name="medicalRecordNumber" class="form-control medical-input" readonly>
+            <div class="form-text">Auto-generated (cannot be modified)</div>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label medical-label" for="edit-nationalid">National ID <span class="text-danger">*</span></label>
+            <input type="text" id="edit-nationalid" name="nationalId" class="form-control medical-input" required>
+            <div class="invalid-feedback">Please provide a national ID.</div>
+          </div>
+
+          <!-- Medical Demographics Section -->
+          <div class="col-12"><h6><i class="bi bi-heart-pulse"></i> Medical Demographics</h6><hr></div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label medical-label" for="edit-dob">Date of Birth <span class="text-danger">*</span></label>
+            <input type="date" id="edit-dob" name="dateOfBirth" class="form-control medical-input" required>
+            <div class="invalid-feedback">Please provide a date of birth.</div>
+          </div>
+          <div class="col-md-2 mb-3" style="align-self: flex-end;">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="edit-presumed" name="presumedDate" value="on">
+              <label class="form-check-label" for="edit-presumed">Presumed Year Only</label>
+              <div class="form-text small">If checked, only the year will be recorded</div>
+            </div>
+          </div>
+          <div class="col-md-3 mb-3">
+            <label class="form-label medical-label" for="edit-gender">Gender <span class="text-danger">*</span></label>
+            <select id="edit-gender" name="gender" class="form-select medical-input" required>
+              <option value="">Select Gender</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+              <option value="other">Other</option>
+            </select>
+            <div class="invalid-feedback">Please select a gender.</div>
+          </div>
+          <div class="col-md-3 mb-3">
+            <label class="form-label medical-label" for="edit-bloodtype">Blood Type</label>
+            <select id="edit-bloodtype" name="bloodType" class="form-select medical-input">
+              <option value="">Select Blood Type</option>
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+              <option value="unknown">Unknown</option>
+            </select>
+          </div>
+
+          <!-- Contact Information Section -->
+          <div class="col-12"><h6><i class="bi bi-telephone-fill"></i> Contact Information</h6><hr></div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label medical-label" for="edit-phone">Phone <span class="text-danger">*</span></label>
+            <input type="tel" id="edit-phone" name="phone" class="form-control medical-input" required>
+            <div class="invalid-feedback">Please provide a phone number.</div>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label medical-label" for="edit-email">Email</label>
+            <input type="email" id="edit-email" name="email" class="form-control medical-input">
+            <div class="invalid-feedback">Please provide a valid email address.</div>
+          </div>
+
+          <!-- Emergency Contact Section -->
+          <div class="col-12"><h6><i class="bi bi-exclamation-circle-fill"></i> Emergency Contact</h6><hr></div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label medical-label" for="edit-emergencyname">Name <span class="text-danger">*</span></label>
+            <input type="text" id="edit-emergencyname" name="emergencyName" class="form-control medical-input" required>
+            <div class="invalid-feedback">Please provide an emergency contact name.</div>
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label medical-label" for="edit-emergencyrel">Relationship <span class="text-danger">*</span></label>
+            <input type="text" id="edit-emergencyrel" name="emergencyRelationship" class="form-control medical-input" required>
+            <div class="invalid-feedback">Please provide the relationship.</div>
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label medical-label" for="edit-emergencyphone">Phone <span class="text-danger">*</span></label>
+            <input type="tel" id="edit-emergencyphone" name="emergencyPhone" class="form-control medical-input" required>
+            <div class="invalid-feedback">Please provide an emergency contact phone.</div>
+          </div>
+        </div>
+        <!-- Error messages container -->
+        <div id="edit-patient-form-errors" class="alert alert-danger d-none" role="alert">
+          <h6 class="alert-heading"><i class="bi bi-exclamation-triangle-fill"></i> Please correct the following errors:</h6>
+          <ul id="edit-patient-error-list"></ul>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          <i class="bi bi-x-circle"></i> Cancel
+        </button>
+        <button type="submit" class="btn btn-medical-warning" id="edit-patient-submit-btn">
+          <span class="spinner-border spinner-border-sm d-none" role="status"></span>
+          <i class="bi bi-check-circle"></i> Update Patient
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

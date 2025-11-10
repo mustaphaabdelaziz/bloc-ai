@@ -1,0 +1,127 @@
+<!-- views/functions/edit-page.ejs - Edit Function Page -->
+<div class="container fade-in-up">
+  <div class="page-header">
+    <h2><i class="bi bi-pencil-square"></i> Edit Function</h2>
+    <p class="mb-0">Update function details</p>
+  </div>
+
+  <div class="row">
+    <div class="col-md-8">
+      <div class="card medical-card">
+        <div class="card-body">
+          <form method="POST" action="/functions/<%= func._id %>" class="medical-form">
+            <input type="hidden" name="_method" value="PUT">
+
+            <div class="mb-3">
+              <label for="code" class="form-label">Code</label>
+              <input 
+                type="text" 
+                class="form-control medical-input" 
+                id="code" 
+                value="<%= func.code %>"
+                disabled 
+                readonly
+              >
+              <small class="form-text text-muted">
+                <i class="bi bi-info-circle"></i> Code cannot be changed after creation
+              </small>
+            </div>
+
+            <div class="mb-3">
+              <label for="name" class="form-label">
+                Name <span class="text-danger">*</span>
+              </label>
+              <input 
+                type="text" 
+                class="form-control medical-input" 
+                id="name" 
+                name="name" 
+                value="<%= func.name %>"
+                placeholder="Function name" 
+                required
+              >
+            </div>
+
+            <div class="mb-3">
+              <label for="description" class="form-label">Description</label>
+              <textarea 
+                class="form-control medical-input" 
+                id="description" 
+                name="description" 
+                rows="4" 
+                placeholder="Enter a brief description of this function..."
+              ><%= func.description || '' %></textarea>
+              <small class="form-text text-muted">Optional: Describe the responsibilities of this function</small>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Metadata</label>
+              <div class="row">
+                <div class="col-md-6">
+                  <small class="text-muted d-block">
+                    <strong>Created:</strong> <%= new Date(func.createdAt).toLocaleString() %>
+                  </small>
+                </div>
+                <div class="col-md-6">
+                  <small class="text-muted d-block">
+                    <strong>Updated:</strong> <%= new Date(func.updatedAt).toLocaleString() %>
+                  </small>
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+              <a href="/functions" class="btn btn-medical-secondary">
+                <i class="bi bi-x-circle"></i> Cancel
+              </a>
+              <button type="submit" class="btn btn-medical-success">
+                <i class="bi bi-check-circle"></i> Update Function
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card medical-card bg-light">
+        <div class="card-body">
+          <h5 class="card-title">
+            <i class="bi bi-info-circle"></i> Help
+          </h5>
+          <p class="card-text">
+            <small>
+              Use this form to update the function details:
+            </small>
+          </p>
+          <ul class="list-unstyled small">
+            <li>📝 <strong>Name:</strong> The role or function name</li>
+            <li>📋 <strong>Description:</strong> Details about responsibilities</li>
+            <li>🔒 <strong>Code:</strong> Auto-generated, cannot be modified</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .medical-form {
+    padding: 1rem 0;
+  }
+
+  .form-label {
+    font-weight: 600;
+    color: var(--medical-text, #333);
+    margin-bottom: 0.5rem;
+  }
+
+  .medical-input {
+    border-color: var(--medical-border, #ddd);
+  }
+
+  .medical-input:focus {
+    border-color: var(--medical-primary, #0056b3);
+    box-shadow: 0 0 0 0.2rem rgba(0, 86, 179, 0.15);
+  }
+</style>

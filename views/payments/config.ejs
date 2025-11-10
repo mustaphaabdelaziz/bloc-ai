@@ -1,0 +1,202 @@
+<div class="container-fluid py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-gear"></i> Configuration des Paiements</h2>
+    <a href="/payments" class="btn btn-secondary">
+      <i class="bi bi-arrow-left"></i> Retour
+    </a>
+  </div>
+
+  <form method="POST" action="/payments/config/update">
+    <div class="row">
+      <!-- Method 1 Configuration -->
+      <div class="col-md-6">
+        <div class="card mb-4">
+          <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="bi bi-1-circle"></i> Méthode 1 - Allocation Bloc Opératoire</h5>
+          </div>
+          <div class="card-body">
+            <p class="text-muted">
+              <strong>Formule:</strong><br>
+              Part Clinique = (Taux allocation × Durée) + Matériels + Frais personnel + Majoration urgence + Frais dépassement
+            </p>
+            
+            <div class="mb-3">
+              <label class="form-label">Taux d'allocation par heure <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <input type="number" name="method1AllocationRate" class="form-control" step="0.01" value="<%= config.method1.allocationRate %>" required>
+                <span class="input-group-text">DZD / heure</span>
+              </div>
+              <small class="text-muted">Coût de location du bloc opératoire par heure</small>
+            </div>
+            
+            <div class="mb-3">
+              <label class="form-label">Unité de durée <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <input type="number" name="method1DurationUnit" class="form-control" value="<%= config.method1.durationUnit %>" required>
+                <span class="input-group-text">minutes</span>
+              </div>
+              <small class="text-muted">Unité pour calculer les frais de dépassement</small>
+            </div>
+            
+            <div class="mb-3">
+              <label class="form-label">Frais de dépassement par unité <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <input type="number" name="method1ExceededFeePerUnit" class="form-control" step="0.01" value="<%= config.method1.exceededFeePerUnit %>" required>
+                <span class="input-group-text">DZD</span>
+              </div>
+              <small class="text-muted">Frais appliqués pour chaque unité de dépassement de durée</small>
+            </div>
+            
+            <div class="mb-3">
+              <label class="form-label">Taux personnel <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <input type="number" name="method1PersonnelRate" class="form-control" step="0.01" value="<%= config.method1.personnelRate %>" required>
+                <span class="input-group-text">DZD</span>
+              </div>
+              <small class="text-muted">Coût fixe ou par membre du personnel additionnel</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Method 2 Configuration -->
+      <div class="col-md-6">
+        <div class="card mb-4">
+          <div class="card-header bg-success text-white">
+            <h5 class="mb-0"><i class="bi bi-2-circle"></i> Méthode 2 - Pourcentage</h5>
+          </div>
+          <div class="card-body">
+            <p class="text-muted">
+              <strong>Formules:</strong><br>
+              Part Chirurgien = ((Prix + Majoration urgence - Matériel patient) × Taux chirurgien) - Frais dépassement<br>
+              Part Clinique = ((Prix + Majoration urgence - Matériel patient) × Taux clinique) + Matériel patient + Frais dépassement
+            </p>
+            
+            <div class="mb-3">
+              <label class="form-label">Taux clinique par défaut <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <input type="number" name="method2DefaultClinicRate" class="form-control" step="0.01" min="0" max="1" value="<%= config.method2.defaultClinicRate %>" required>
+                <span class="input-group-text">%</span>
+              </div>
+              <small class="text-muted">Ex: 0.30 pour 30%. Utilisé si non spécifié dans le contrat</small>
+            </div>
+            
+            <div class="mb-3">
+              <label class="form-label">Unité de durée <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <input type="number" name="method2DurationUnit" class="form-control" value="<%= config.method2.durationUnit %>" required>
+                <span class="input-group-text">minutes</span>
+              </div>
+              <small class="text-muted">Unité pour calculer les frais de dépassement</small>
+            </div>
+            
+            <div class="mb-3">
+              <label class="form-label">Frais de dépassement par unité <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <input type="number" name="method2ExceededFeePerUnit" class="form-control" step="0.01" value="<%= config.method2.exceededFeePerUnit %>" required>
+                <span class="input-group-text">DZD</span>
+              </div>
+              <small class="text-muted">Frais appliqués pour chaque unité de dépassement de durée</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Urgent Rates -->
+    <div class="row">
+      <div class="col-md-12">
+        <div class="card mb-4">
+          <div class="card-header bg-warning text-dark">
+            <h5 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Taux de Majoration pour Urgences</h5>
+          </div>
+          <div class="card-body">
+            <p class="text-muted">Ces taux s'appliquent aux deux méthodes de calcul selon le niveau d'urgence de l'intervention</p>
+            
+            <div class="row">
+              <div class="col-md-4 mb-3">
+                <label class="form-label">Urgence <span class="text-danger">*</span></label>
+                <div class="input-group">
+                  <input type="number" name="urgentRateUrgent" class="form-control" step="0.01" min="0" max="1" value="<%= config.urgentRates.urgent %>" required>
+                  <span class="input-group-text">%</span>
+                </div>
+                <small class="text-muted">Ex: 0.20 pour 20% de majoration</small>
+              </div>
+              
+              <div class="col-md-4 mb-3">
+                <label class="form-label">Urgence (Emergency) <span class="text-danger">*</span></label>
+                <div class="input-group">
+                  <input type="number" name="urgentRateEmergency" class="form-control" step="0.01" min="0" max="1" value="<%= config.urgentRates.emergency %>" required>
+                  <span class="input-group-text">%</span>
+                </div>
+                <small class="text-muted">Ex: 0.35 pour 35% de majoration</small>
+              </div>
+              
+              <div class="col-md-4 mb-3">
+                <label class="form-label">Critique (Life-Threatening) <span class="text-danger">*</span></label>
+                <div class="input-group">
+                  <input type="number" name="urgentRateLifeThreatening" class="form-control" step="0.01" min="0" max="1" value="<%= config.urgentRates.lifeThreatening %>" required>
+                  <span class="input-group-text">%</span>
+                </div>
+                <small class="text-muted">Ex: 0.50 pour 50% de majoration</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Currency Settings -->
+    <div class="row">
+      <div class="col-md-12">
+        <div class="card mb-4">
+          <div class="card-header bg-secondary text-white">
+            <h5 class="mb-0"><i class="bi bi-currency-exchange"></i> Paramètres de Devise</h5>
+          </div>
+          <div class="card-body">
+            <div class="mb-3">
+              <label class="form-label">Devise par défaut</label>
+              <select name="currency" class="form-select" disabled>
+                <option value="DZD" <%= config.currency === 'DZD' ? 'selected' : '' %>>DZD - Dinar Algérien</option>
+                <option value="EUR" <%= config.currency === 'EUR' ? 'selected' : '' %>>EUR - Euro</option>
+                <option value="USD" <%= config.currency === 'USD' ? 'selected' : '' %>>USD - Dollar US</option>
+              </select>
+              <small class="text-muted">La devise est actuellement fixée à DZD</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="row">
+      <div class="col-md-12">
+        <div class="card">
+          <div class="card-body text-center">
+            <button type="submit" class="btn btn-primary btn-lg px-5">
+              <i class="bi bi-check-circle"></i> Enregistrer la Configuration
+            </button>
+            <a href="/payments" class="btn btn-secondary btn-lg px-5 ms-3">
+              <i class="bi bi-x-circle"></i> Annuler
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+
+<script>
+  // Form validation
+  document.querySelector('form')?.addEventListener('submit', function(e) {
+    const method2ClinicRate = parseFloat(document.querySelector('input[name="method2DefaultClinicRate"]').value);
+    
+    if (method2ClinicRate < 0 || method2ClinicRate > 1) {
+      e.preventDefault();
+      alert('Le taux clinique doit être entre 0 et 1 (0% à 100%)');
+      return false;
+    }
+    
+    // Additional validation can be added here
+  });
+</script>

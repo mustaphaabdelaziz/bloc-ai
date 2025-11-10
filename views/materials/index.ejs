@@ -1,0 +1,162 @@
+<div class="container fade-in-up">
+  <div class="page-header">
+    <h2><i class="bi bi-box-seam-fill"></i> Gestion des matériaux et des stocks</h2>
+    <p class="mb-0">Suivi des fournitures chirurgicales, des consommables et de l'inventaire de l'équipement</p>
+  </div>
+
+  <button class="btn btn-medical-success mb-3" data-bs-toggle="modal" data-bs-target="#newMaterialModal">
+    <i class="bi bi-plus-lg"></i> Ajouter un matériel
+  </button>
+
+  <table class="table medical-table">
+    <thead>
+      <tr>
+        <th><i class="bi bi-barcode"></i> Code</th>
+        <th><i class="bi bi-tag-fill"></i> Désignation</th>
+        <th><i class="bi bi-list"></i> Catégorie</th>
+        <th><i class="bi bi-ruler"></i> Unité</th>
+        <th><i class="bi bi-boxes"></i> Stock</th>
+        <th><i class="bi bi-exclamation-triangle"></i> Réapprov.</th>
+        <th><i class="bi bi-currency-dollar"></i> P. Achat</th>
+        <th><i class="bi bi-percent"></i> P. Vente</th>
+        <th><i class="bi bi-sliders"></i> Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% materials.forEach(material => { %>
+      <tr>
+        <td><code><i class="bi bi-barcode"></i> <%= material.code %></code></td>
+        <td><strong><%= material.designation %></strong></td>
+        <td><span class="badge bg-info"><i class="bi bi-tag"></i> <%= material.category ? material.category.designation : 'N/A' %></span></td>
+        <td><span class="badge bg-secondary"><%= material.unitOfMeasure %></span></td>
+        <td>
+          <% if (material.inventory.currentStock <= material.inventory.reorderPoint) { %>
+            <span class="badge bg-danger"><i class="bi bi-exclamation-circle-fill"></i> <%= material.inventory.currentStock %></span>
+          <% } else { %>
+            <span class="badge bg-success"><i class="bi bi-check-circle-fill"></i> <%= material.inventory.currentStock %></span>
+          <% } %>
+        </td>
+        <td><span class="badge bg-warning text-dark"><%= material.inventory.reorderPoint %></span></td>
+        <td><code class="text-success"><i class="bi bi-currency-dollar"></i> <%= material.pricing.purchasePrice.toFixed(2) %> DA</code></td>
+        <td><code class="text-primary"><i class="bi bi-percent"></i> <%= material.pricing.sellingPrice.toFixed(2) %> DA</code></td>
+        <td>
+          <a href="/materials/<%= material._id %>" class="btn btn-medical-info btn-sm" title="Voir les détails">
+            <i class="bi bi-eye"></i>
+          </a>
+          <button class="btn btn-medical-warning btn-sm"
+                  data-bs-toggle="modal" data-bs-target="#editMaterialModal"
+                  data-id="<%= material._id %>"
+                  data-code="<%= material.code %>"
+                  data-designation="<%= material.designation %>"
+                  data-description="<%= material.description || '' %>"
+                  data-category="<%= material.category ? material.category._id : '' %>"
+                  data-specialties="<%= material.specialties ? material.specialties.map(s => s._id).join(',') : '' %>"
+                  data-unit="<%= material.unitOfMeasure %>"
+                  data-packsize="<%= material.packSize %>"
+                  data-purchaseprice="<%= material.pricing.purchasePrice %>"
+                  data-sellingprice="<%= material.pricing.sellingPrice %>"
+                  data-vat="<%= material.pricing.vat %>"
+                  data-currentstock="<%= material.inventory.currentStock %>"
+                  data-minimumstock="<%= material.inventory.minimumStock %>"
+                  data-reorderpoint="<%= material.inventory.reorderPoint %>"
+                  title="Modifier">
+            <i class="bi bi-pencil"></i>
+          </button>
+          <button class="btn btn-medical-danger btn-sm"
+                  data-bs-toggle="modal" data-bs-target="#deleteMaterialModal"
+                  data-id="<%= material._id %>"
+                  data-designation="<%= material.designation %>"
+                  title="Supprimer">
+            <i class="bi bi-trash"></i>
+          </button>
+        </td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('new', { specialties: specialties, categories: categories }) %>
+<%- include('edit', { specialties: specialties, categories: categories }) %>
+<%- include('delete') %>
+
+<script>
+  var editModal = document.getElementById('editMaterialModal');
+  editModal && editModal.addEventListener('show.bs.modal', function (event) {
+    var button = event.relatedTarget;
+    document.getElementById('edit-id').value = button.dataset.id || '';
+    var code = button.dataset.code || '';
+    document.getElementById('edit-code').value = code;
+    document.getElementById('edit-code-display').value = code;
+    document.getElementById('edit-designation').value = button.dataset.designation || '';
+    document.getElementById('edit-description').value = button.dataset.description || '';
+    document.getElementById('edit-category').value = button.dataset.category || '';
+    
+    // Handle multiple specialties
+    var specialtiesSelect = document.getElementById('edit-specialties');
+    if (specialtiesSelect && button.dataset.specialties) {
+      var specialtyIds = button.dataset.specialties.split(',').filter(id => id.trim());
+      for (var i = 0; i < specialtiesSelect.options.length; i++) {
+        specialtiesSelect.options[i].selected = specialtyIds.includes(specialtiesSelect.options[i].value);
+      }
+    }
+    
+    document.getElementById('edit-unit').value = button.dataset.unit || '';
+    document.getElementById('edit-packsize').value = button.dataset.packsize || '';
+    document.getElementById('edit-purchaseprice').value = button.dataset.purchaseprice || '';
+    document.getElementById('edit-sellingprice').value = button.dataset.sellingprice || '';
+    document.getElementById('edit-vat').value = button.dataset.vat || '';
+    document.getElementById('edit-currentstock').value = button.dataset.currentstock || '';
+    document.getElementById('edit-minimumstock').value = button.dataset.minimumstock || '';
+    document.getElementById('edit-reorderpoint').value = button.dataset.reorderpoint || '';
+  });
+
+  var deleteModal = document.getElementById('deleteMaterialModal');
+  deleteModal && deleteModal.addEventListener('show.bs.modal', function (event) {
+    var button = event.relatedTarget;
+    document.getElementById('delete-id').value = button.dataset.id || '';
+    document.getElementById('delete-designation').innerText = button.dataset.designation || '';
+  });
+</script>
+
+<%- include('../categories/new') %>
+<%- include('../categories/edit') %>
+<%- include('../categories/delete') %>
+
+<script>
+  // Category Modal Handlers
+  var editCategoryModal = document.getElementById('editCategoryModal');
+  editCategoryModal && editCategoryModal.addEventListener('show.bs.modal', function (event) {
+    var button = event.relatedTarget;
+    document.getElementById('edit-id').value = button.dataset.id || '';
+    document.getElementById('edit-code').value = button.dataset.code || '';
+    document.getElementById('edit-designation').value = button.dataset.designation || '';
+    document.getElementById('edit-description').value = button.dataset.description || '';
+  });
+
+  var deleteCategoryModal = document.getElementById('deleteCategoryModal');
+  deleteCategoryModal && deleteCategoryModal.addEventListener('show.bs.modal', function (event) {
+    var button = event.relatedTarget;
+    document.getElementById('delete-id').value = button.dataset.id || '';
+    document.getElementById('delete-designation').innerText = button.dataset.designation || '';
+  });
+
+  // Handle category addition - refresh dropdown after new category is added
+  document.getElementById('newCategoryForm') && document.getElementById('newCategoryForm').addEventListener('submit', function(e) {
+    setTimeout(function() {
+      location.reload();
+    }, 500);
+  });
+
+  document.getElementById('editCategoryForm') && document.getElementById('editCategoryForm').addEventListener('submit', function(e) {
+    setTimeout(function() {
+      location.reload();
+    }, 500);
+  });
+
+  document.getElementById('deleteCategoryForm') && document.getElementById('deleteCategoryForm').addEventListener('submit', function(e) {
+    setTimeout(function() {
+      location.reload();
+    }, 500);
+  });
+</script>

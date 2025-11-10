@@ -1,0 +1,158 @@
+<div class="modal fade medical-modal" id="newMaterialModal" tabindex="-1">
+  <div class="modal-dialog modal-xl">
+    <form action="/materials" method="POST" class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-plus-circle-fill"></i> Ajouter un nouveau matériel</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row">
+          <div class="col-12"><h6>Informations de base</h6><hr></div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Code à barres</label>
+            <input type="text" name="barcode" class="form-control medical-input">
+          </div>
+          <div class="col-md-8 mb-3">
+            <label class="form-label">Désignation</label>
+            <input type="text" name="designation" class="form-control medical-input" required>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Catégorie</label>
+            <div class="input-group">
+              <select name="category" id="categorySelect" class="form-select medical-input" required onchange="updateMaterialCode()">
+                <option value="">Sélectionner une catégorie</option>
+                <% categories.forEach(cat => { %>
+                  <option value="<%= cat._id %>"><%= cat.designation %> (<%= cat.code %>)</option>
+                <% }) %>
+              </select>
+              <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#newCategoryModal" title="Ajouter une nouvelle catégorie">
+                <i class="bi bi-plus-lg"></i>
+              </button>
+            </div>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Spécialités</label>
+            <select name="specialties" id="specialtiesSelect" class="form-select medical-input" multiple>
+              <option value="">-- Sélectionner les spécialités --</option>
+              <% specialties.forEach(sp => { %>
+                <option value="<%= sp._id %>"><%= sp.name %></option>
+              <% }) %>
+            </select>
+            <small class="form-text text-muted">Maintenez Ctrl pour sélectionner plusieurs spécialités</small>
+          </div>
+          <div class="col-12 mb-3">
+            <label class="form-label">Description</label>
+            <textarea name="description" class="form-control medical-input" rows="2"></textarea>
+          </div>
+
+          <div class="col-12"><h6>Fournisseur & Fabricant</h6><hr></div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Nom du fabricant</label>
+            <input type="text" name="manufacturerName" class="form-control medical-input">
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Contact du fabricant</label>
+            <input type="text" name="manufacturerContact" class="form-control medical-input">
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Nom du fournisseur</label>
+            <input type="text" name="supplierName" class="form-control medical-input">
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Contact du fournisseur</label>
+            <input type="text" name="supplierContact" class="form-control medical-input">
+          </div>
+
+          <div class="col-12"><h6>Unité & Emballage</h6><hr></div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Unité de mesure</label>
+            <select name="unitOfMeasure" class="form-select medical-input" required>
+              <option value="piece">Pièce</option>
+              <option value="box">Boîte</option>
+              <option value="pack">Paquet</option>
+              <option value="ml">Millilitre (ml)</option>
+              <option value="mg">Milligramme (mg)</option>
+              <option value="gram">Gramme</option>
+              <option value="meter">Mètre</option>
+            </select>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Taille du paquet</label>
+            <input type="number" name="packSize" class="form-control medical-input" value="1" required>
+          </div>
+
+          <div class="col-12"><h6>Tarification</h6><hr></div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Prix d'achat ($)</label>
+            <input type="number" name="purchasePrice" class="form-control medical-input" step="0.01" required>
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Prix de vente ($)</label>
+            <input type="number" name="sellingPrice" class="form-control medical-input" step="0.01" required>
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label">TVA (%)</label>
+            <input type="number" name="vat" class="form-control medical-input" step="0.01" value="0">
+          </div>
+
+          <div class="col-12"><h6>Inventaire</h6><hr></div>
+          <div class="col-md-3 mb-3">
+            <label class="form-label">Stock actuel</label>
+            <input type="number" name="currentStock" class="form-control medical-input" value="0" required>
+          </div>
+          <div class="col-md-3 mb-3">
+            <label class="form-label">Stock minimum</label>
+            <input type="number" name="minimumStock" class="form-control medical-input" value="10" required>
+          </div>
+          <div class="col-md-3 mb-3">
+            <label class="form-label">Point de réapprovisionnement</label>
+            <input type="number" name="reorderPoint" class="form-control medical-input" value="20" required>
+          </div>
+          <div class="col-md-3 mb-3">
+            <label class="form-label">Quantité de réapprovisionnement</label>
+            <input type="number" name="reorderQuantity" class="form-control medical-input" value="50" required>
+          </div>
+
+          <div class="col-12"><h6>Exigences de suivi</h6><hr></div>
+          <div class="col-md-4 mb-3">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="requiresLotNumber" id="requiresLotNumber">
+              <label class="form-check-label" for="requiresLotNumber">Nécessite un numéro de lot</label>
+            </div>
+          </div>
+          <div class="col-md-4 mb-3">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="requiresExpiryDate" id="requiresExpiryDate">
+              <label class="form-check-label" for="requiresExpiryDate">Nécessite une date d'expiration</label>
+            </div>
+          </div>
+          <div class="col-md-4 mb-3">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="requiresSterilization" id="requiresSterilization">
+              <label class="form-check-label" for="requiresSterilization">Nécessite une stérilisation</label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+        <button type="submit" class="btn btn-medical-success">Enregistrer le matériel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  function updateMaterialCode() {
+    const categorySelect = document.getElementById('categorySelect');
+    const materialCodeInput = document.getElementById('materialCode');
+    
+    if (categorySelect.value) {
+      const selectedOption = categorySelect.options[categorySelect.selectedIndex];
+      const categoryCode = selectedOption.text.match(/\(([^)]+)\)/)[1];
+      const year = new Date().getFullYear();
+      materialCodeInput.placeholder = `M-${categoryCode}-${year}-0001`;
+    }
+  }
+</script>
+</div>

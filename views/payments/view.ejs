@@ -1,0 +1,286 @@
+<div class="container-fluid py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-cash-coin"></i> Détails du Paiement - <%= payment.surgery.caseNumber %></h2>
+    <a href="/payments" class="btn btn-secondary">
+      <i class="bi bi-arrow-left"></i> Retour
+    </a>
+  </div>
+
+  <div class="row">
+    <!-- Payment Summary -->
+    <div class="col-md-8">
+      <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0"><i class="bi bi-info-circle"></i> Informations Générales</h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <strong>N° de Cas:</strong> <%= payment.surgery.caseNumber %>
+            </div>
+            <div class="col-md-6 mb-3">
+              <strong>Chirurgien:</strong> Dr. <%= payment.surgeon.firstName %> <%= payment.surgeon.lastName %>
+            </div>
+            <div class="col-md-6 mb-3">
+              <strong>Patient:</strong> <%= payment.surgery.patient.firstName %> <%= payment.surgery.patient.lastName %>
+              <br><small class="text-muted">Dossier: <%= payment.surgery.patient.medicalRecordNumber %></small>
+            </div>
+            <div class="col-md-6 mb-3">
+              <strong>Date de l'intervention:</strong> <%= new Date(payment.surgery.operatingRoom?.scheduledDate).toLocaleDateString('fr-FR') %>
+            </div>
+            <div class="col-md-6 mb-3">
+              <strong>Méthode de contrat:</strong>
+              <span class="badge bg-<%= payment.contractMethod === 1 ? 'primary' : 'success' %>">
+                <%= payment.contractMethod === 1 ? 'Méthode 1 - Allocation' : 'Méthode 2 - Pourcentage' %>
+              </span>
+            </div>
+            <div class="col-md-6 mb-3">
+              <strong>Statut:</strong>
+              <% 
+                let statusClass = 'secondary';
+                let statusText = payment.paymentStatus;
+                if (payment.paymentStatus === 'paid') {
+                  statusClass = 'success';
+                  statusText = 'Payé';
+                } else if (payment.paymentStatus === 'pending') {
+                  statusClass = 'warning';
+                  statusText = 'En attente';
+                } else if (payment.paymentStatus === 'partially_paid') {
+                  statusClass = 'info';
+                  statusText = 'Partiellement payé';
+                } else if (payment.paymentStatus === 'overdue') {
+                  statusClass = 'danger';
+                  statusText = 'En retard';
+                }
+              %>
+              <span class="badge bg-<%= statusClass %>"><%= statusText %></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Calculation Breakdown -->
+      <div class="card mb-4">
+        <div class="card-header bg-info text-white">
+          <h5 class="mb-0"><i class="bi bi-calculator"></i> Détail du Calcul</h5>
+        </div>
+        <div class="card-body">
+          <!-- Duration Data -->
+          <div class="mb-4">
+            <h6 class="border-bottom pb-2">Durées</h6>
+            <div class="row">
+              <div class="col-md-4">
+                <strong>Durée prévue:</strong> <%= payment.durationData.plannedDuration %> min
+              </div>
+              <div class="col-md-4">
+                <strong>Durée réelle:</strong> <%= payment.durationData.actualDuration %> min
+              </div>
+              <div class="col-md-4">
+                <strong>Dépassement:</strong> 
+                <span class="<%= payment.durationData.extraDuration > 0 ? 'text-danger' : 'text-success' %>">
+                  <%= payment.durationData.extraDuration %> min
+                  <% if (payment.durationData.extraUnits > 0) { %>
+                    (<%= payment.durationData.extraUnits %> unités)
+                  <% } %>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Method 1 Breakdown -->
+          <% if (payment.contractMethod === 1) { %>
+            <h6 class="border-bottom pb-2">Méthode 1 - Allocation Bloc Opératoire</h6>
+            <table class="table table-sm">
+              <tbody>
+                <tr>
+                  <td><strong>Frais d'allocation:</strong></td>
+                  <td class="text-end"><%= formatDZCurrency(payment.method1Breakdown.allocationFee) %></td>
+                </tr>
+                <tr>
+                  <td><strong>Coût des matériels:</strong></td>
+                  <td class="text-end"><%= formatDZCurrency(payment.method1Breakdown.materialsCost) %></td>
+                </tr>
+                <tr>
+                  <td><strong>Frais de personnel:</strong></td>
+                  <td class="text-end"><%= formatDZCurrency(payment.method1Breakdown.personnelFees) %></td>
+                </tr>
+                <tr>
+                  <td><strong>Majoration urgence:</strong></td>
+                  <td class="text-end"><%= formatDZCurrency(payment.method1Breakdown.urgentSurcharge) %></td>
+                </tr>
+                <tr>
+                  <td><strong>Frais de dépassement:</strong></td>
+                  <td class="text-end"><%= formatDZCurrency(payment.method1Breakdown.exceededDurationFee) %></td>
+                </tr>
+                <tr class="table-primary">
+                  <td><strong>Total dû par le chirurgien à la clinique:</strong></td>
+                  <td class="text-end"><strong><%= formatDZCurrency(payment.method1Breakdown.clinicTotal) %></strong></td>
+                </tr>
+              </tbody>
+            </table>
+          <% } %>
+
+          <!-- Method 2 Breakdown -->
+          <% if (payment.contractMethod === 2) { %>
+            <h6 class="border-bottom pb-2">Méthode 2 - Pourcentage</h6>
+            <table class="table table-sm">
+              <tbody>
+                <tr>
+                  <td><strong>Prix de la prestation:</strong></td>
+                  <td class="text-end"><%= formatDZCurrency(payment.method2Breakdown.prestationPrice) %></td>
+                </tr>
+                <tr>
+                  <td><strong>Majoration urgence:</strong></td>
+                  <td class="text-end"><%= formatDZCurrency(payment.method2Breakdown.urgentSurcharge) %></td>
+                </tr>
+                <tr>
+                  <td><strong>Matériel fourni par patient:</strong></td>
+                  <td class="text-end text-danger">- <%= formatDZCurrency(payment.method2Breakdown.patientMaterials) %></td>
+                </tr>
+                <tr>
+                  <td><strong>Frais de dépassement:</strong></td>
+                  <td class="text-end"><%= formatDZCurrency(payment.method2Breakdown.exceededDurationFee) %></td>
+                </tr>
+                <tr class="table-success">
+                  <td><strong>Part du chirurgien:</strong></td>
+                  <td class="text-end"><strong><%= formatDZCurrency(payment.method2Breakdown.surgeonShare) %></strong></td>
+                </tr>
+                <tr class="table-info">
+                  <td><strong>Part de la clinique:</strong></td>
+                  <td class="text-end"><strong><%= formatDZCurrency(payment.method2Breakdown.clinicShare) %></strong></td>
+                </tr>
+              </tbody>
+            </table>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Materials Used -->
+      <% if (payment.surgery.consumedMaterials && payment.surgery.consumedMaterials.length > 0) { %>
+        <div class="card mb-4">
+          <div class="card-header bg-secondary text-white">
+            <h5 class="mb-0"><i class="bi bi-box-seam"></i> Matériels Consommés</h5>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-sm">
+                <thead>
+                  <tr>
+                    <th>Matériel</th>
+                    <th>Quantité</th>
+                    <th>Prix unitaire</th>
+                    <th>Total</th>
+                    <th>Patient</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% payment.surgery.consumedMaterials.forEach(mat => { %>
+                    <tr>
+                      <td>
+                        <%= mat.material.code %> - <%= mat.material.designation %>
+                      </td>
+                      <td><%= mat.quantity %></td>
+                      <td><%= formatDZCurrency(mat.priceAtSurgery) %></td>
+                      <td><%= formatDZCurrency(mat.priceAtSurgery * mat.quantity) %></td>
+                      <td>
+                        <% if (mat.isPatientProvided) { %>
+                          <span class="badge bg-warning">Fourni par patient</span>
+                        <% } else { %>
+                          <span class="badge bg-secondary">Clinique</span>
+                        <% } %>
+                      </td>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Payment Actions -->
+    <div class="col-md-4">
+      <div class="card mb-4">
+        <div class="card-header bg-success text-white">
+          <h5 class="mb-0"><i class="bi bi-credit-card"></i> Actions de Paiement</h5>
+        </div>
+        <div class="card-body">
+          <!-- Final Amounts -->
+          <div class="mb-4">
+            <% if (payment.contractMethod === 2) { %>
+              <div class="alert alert-success">
+                <strong>Montant Chirurgien:</strong>
+                <h4 class="mb-0"><%= formatDZCurrency(payment.surgeonAmount) %></h4>
+              </div>
+            <% } %>
+            <div class="alert alert-<%= payment.contractMethod === 1 ? 'primary' : 'info' %>">
+              <strong>Montant Clinique:</strong>
+              <h4 class="mb-0"><%= formatDZCurrency(payment.clinicAmount) %></h4>
+            </div>
+          </div>
+
+          <!-- Mark as Paid -->
+          <% if (payment.paymentStatus !== 'paid') { %>
+            <form method="POST" action="/payments/<%= payment._id %>/mark-paid" class="mb-3">
+              <div class="mb-3">
+                <label class="form-label">Date de paiement</label>
+                <input type="date" name="paymentDate" class="form-control" value="<%= new Date().toISOString().split('T')[0] %>" required>
+              </div>
+              <button type="submit" class="btn btn-success w-100">
+                <i class="bi bi-check-circle"></i> Marquer comme Payé
+              </button>
+            </form>
+          <% } %>
+
+          <!-- Partial Payment -->
+          <% if (payment.paymentStatus === 'pending' || payment.paymentStatus === 'partially_paid') { %>
+            <button type="button" class="btn btn-outline-primary w-100 mb-3" data-bs-toggle="collapse" data-bs-target="#partialPaymentForm">
+              <i class="bi bi-cash-stack"></i> Paiement Partiel
+            </button>
+            
+            <div class="collapse" id="partialPaymentForm">
+              <form method="POST" action="/payments/<%= payment._id %>/partial-payment">
+                <div class="mb-3">
+                  <label class="form-label">Montant</label>
+                  <input type="number" name="amount" class="form-control" step="0.01" min="0" required>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Note</label>
+                  <textarea name="note" class="form-control" rows="2"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">
+                  <i class="bi bi-plus-circle"></i> Enregistrer
+                </button>
+              </form>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Partial Payments History -->
+      <% if (payment.partialPayments && payment.partialPayments.length > 0) { %>
+        <div class="card">
+          <div class="card-header bg-light">
+            <h5 class="mb-0"><i class="bi bi-clock-history"></i> Historique des Paiements</h5>
+          </div>
+          <div class="card-body">
+            <ul class="list-group list-group-flush">
+              <% payment.partialPayments.forEach(pp => { %>
+                <li class="list-group-item px-0">
+                  <div class="d-flex justify-content-between">
+                    <strong><%= formatDZCurrency(pp.amount) %></strong>
+                    <small class="text-muted"><%= new Date(pp.date).toLocaleDateString('fr-FR') %></small>
+                  </div>
+                  <% if (pp.note) { %>
+                    <small class="text-muted"><%= pp.note %></small>
+                  <% } %>
+                </li>
+              <% }) %>
+            </ul>
+          </div>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>

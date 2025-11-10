@@ -1,0 +1,87 @@
+<div class="container fade-in-up">
+  <div class="page-header">
+    <h2><i class="bi bi-file-medical-fill"></i> Prestations (Procedures)</h2>
+    <p class="mb-0">Manage surgical procedures, durations, and pricing</p>
+  </div>
+
+  <button class="btn btn-medical-success mb-3" data-bs-toggle="modal" data-bs-target="#newPrestationModal">
+    <i class="bi bi-plus-lg"></i> Add Prestation
+  </button>
+
+  <table class="table medical-table">
+    <thead>
+      <tr>
+        <th>Code</th>
+        <th>Désignation</th>
+        <th>Spécialité</th>
+        <th>Durée</th>
+        <th>Prix HT</th>
+        <th>TVA</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% prestations.forEach(p => { %>
+      <tr>
+        <td><%= p.code %></td>
+        <td><%= p.designation %></td>
+        <td><%= p.specialty ? p.specialty.name : '' %></td>
+        <td><%= p.duration %> min</td>
+        <td><%= formatDZCurrency(p.pricing?.priceExcludingVAT) %> DA</td>
+        <td><%= p.pricing?.vat %>%</td>
+        <td>
+          <button class="btn btn-medical-warning btn-sm"
+                  data-bs-toggle="modal" data-bs-target="#editPrestationModal"
+                  data-id="<%= p._id %>"
+                  data-code="<%= p.code %>"
+                  data-designation="<%= p.designation %>"
+                  data-description="<%= p.description || '' %>"
+                  data-specialty="<%= p.specialty ? p.specialty._id : '' %>"
+                  data-duration="<%= p.duration %>"
+                  data-priceExcludingVAT="<%= p.pricing?.priceExcludingVAT %>"
+                  data-vat="<%= p.pricing?.vat %>"
+                  data-costPerUnit="<%= p.pricing?.costPerUnit %>"
+                  data-emergencyFees="<%= p.pricing?.emergencyFees %>"
+                  data-overtimeUnit="<%= p.pricing?.overtimeUnit %>">
+            <i class="bi bi-pencil"></i>
+          </button>
+          <button class="btn btn-medical-danger btn-sm"
+                  data-bs-toggle="modal" data-bs-target="#deletePrestationModal"
+                  data-id="<%= p._id %>" data-name="<%= p.designation %>">
+            <i class="bi bi-trash"></i>
+          </button>
+        </td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('new', { specialties: specialties }) %>
+<%- include('edit', { specialties: specialties }) %>
+<%- include('delete') %>
+
+<script>
+  var editModal = document.getElementById('editPrestationModal');
+  editModal && editModal.addEventListener('show.bs.modal', function (event) {
+    var b = event.relatedTarget;
+    document.getElementById('edit-id').value = b.dataset.id || '';
+    document.getElementById('edit-code').value = b.dataset.code || '';
+    document.getElementById('edit-designation').value = b.dataset.designation || '';
+    document.getElementById('edit-description').value = b.dataset.description || '';
+    document.getElementById('edit-specialty').value = b.dataset.specialty || '';
+    document.getElementById('edit-duration').value = b.dataset.duration || '';
+    document.getElementById('edit-priceExcludingVAT').value = b.dataset.priceexcludingvat || '';
+    document.getElementById('edit-vat').value = b.dataset.vat || '';
+    document.getElementById('edit-costPerUnit').value = b.dataset.costperunit || '';
+    document.getElementById('edit-emergencyFees').value = b.dataset.emergencyfees || '';
+    document.getElementById('edit-overtimeUnit').value = b.dataset.overtimeunit || '';
+  });
+
+  var deleteModal = document.getElementById('deletePrestationModal');
+  deleteModal && deleteModal.addEventListener('show.bs.modal', function (event) {
+    var b = event.relatedTarget;
+    document.getElementById('delete-id').value = b.dataset.id || '';
+    document.getElementById('delete-name').innerText = b.dataset.name || '';
+  });
+</script>

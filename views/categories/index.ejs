@@ -1,0 +1,74 @@
+<div class="container fade-in-up">
+  <div class="page-header">
+    <h2><i class="bi bi-tag-fill"></i> Catégories Matériel</h2>
+    <p class="mb-0">Gérer les catégories de matériel</p>
+  </div>
+
+  <button class="btn btn-medical-success mb-3" data-bs-toggle="modal" data-bs-target="#newCategoryModal">
+    <i class="bi bi-plus-lg"></i> Ajouter une catégorie
+  </button>
+
+  <table class="table medical-table">
+    <thead>
+      <tr>
+        <th>Code</th>
+        <th>Désignation</th>
+        <th>Description</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% categories.forEach(category => { %>
+      <tr>
+        <td><strong><%= category.code %></strong></td>
+        <td><%= category.designation %></td>
+        <td><%= category.description || '-' %></td>
+        <td>
+          <!-- Edit Button -->
+          <button type="button" class="btn btn-medical-warning btn-sm"
+                  data-bs-toggle="modal"
+                  data-bs-target="#editCategoryModal"
+                  data-id="<%= category._id %>"
+                  data-code="<%= category.code %>"
+                  data-designation="<%= category.designation %>"
+                  data-description="<%= category.description || '' %>">
+            <i class="bi bi-pencil"></i> Modifier
+          </button>
+          <!-- Delete Button -->
+          <button type="button" class="btn btn-medical-danger btn-sm ms-1"
+                  data-bs-toggle="modal"
+                  data-bs-target="#deleteCategoryModal"
+                  data-id="<%= category._id %>"
+                  data-designation="<%= category.designation %>">
+            <i class="bi bi-trash"></i> Supprimer
+          </button>
+        </td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+
+  <%- include('new') %>
+  <%- include('edit') %>
+  <%- include('delete') %>
+
+  <script>
+    // Edit Modal
+    var editModal = document.getElementById('editCategoryModal');
+    editModal && editModal.addEventListener('show.bs.modal', function (event) {
+      var button = event.relatedTarget;
+      document.getElementById('edit-id').value = button.dataset.id || '';
+      document.getElementById('edit-code').value = button.dataset.code || '';
+      document.getElementById('edit-designation').value = button.dataset.designation || '';
+      document.getElementById('edit-description').value = button.dataset.description || '';
+    });
+
+    // Delete Modal
+    var deleteModal = document.getElementById('deleteCategoryModal');
+    deleteModal && deleteModal.addEventListener('show.bs.modal', function (event) {
+      var button = event.relatedTarget;
+      document.getElementById('delete-id').value = button.dataset.id || '';
+      document.getElementById('delete-designation').innerText = button.dataset.designation || '';
+    });
+  </script>
+</div>

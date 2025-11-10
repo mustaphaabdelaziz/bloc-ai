@@ -1,0 +1,94 @@
+<div class="modal fade medical-modal" id="editStaffModal" tabindex="-1" aria-labelledby="editStaffModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <form action="/medicalstaff/edit" method="POST" class="modal-content" novalidate>
+      <div class="modal-header">
+        <h5 class="modal-title" id="editStaffModalLabel"><i class="bi bi-pencil-square"></i> Edit Medical Staff</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="edit-id" name="id">
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label medical-label" for="edit-employeeid">Employee ID</label>
+            <input type="text" id="edit-employeeid" name="employeeId" class="form-control medical-input" required aria-describedby="editEmployeeIdHelp">
+            <div class="invalid-feedback">Please provide an employee ID.</div>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label medical-label" for="edit-firstname">First Name</label>
+            <input type="text" id="edit-firstname" name="firstName" class="form-control medical-input" required aria-describedby="editFirstNameHelp">
+            <div class="invalid-feedback">Please provide a first name.</div>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label medical-label" for="edit-lastname">Last Name</label>
+            <input type="text" id="edit-lastname" name="lastName" class="form-control medical-input" required aria-describedby="editLastNameHelp">
+            <div class="invalid-feedback">Please provide a last name.</div>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label medical-label" for="edit-dob">Date of Birth</label>
+            <input type="date" id="edit-dob" name="dateOfBirth" class="form-control medical-input" required aria-describedby="editDobHelp">
+            <div class="invalid-feedback">Please provide a date of birth.</div>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label medical-label" for="edit-gender">Gender</label>
+            <select id="edit-gender" name="gender" class="form-select medical-input" required aria-describedby="editGenderHelp">
+              <option value="">Select Gender</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </select>
+            <div class="invalid-feedback">Please select a gender.</div>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label medical-label">Phone Numbers</label>
+            <div id="edit-phones-container">
+              <div class="input-group mb-2">
+                <input type="tel" name="phones[]" class="form-control medical-input edit-phone-input" placeholder="Enter phone number" required aria-describedby="editPhoneHelp">
+                <button class="btn btn-outline-secondary" type="button" id="edit-add-phone-btn">
+                  <i class="bi bi-plus-lg"></i>
+                </button>
+              </div>
+            </div>
+            <div class="invalid-feedback">Please provide at least one phone number.</div>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label medical-label" for="edit-email">Email</label>
+            <input type="email" id="edit-email" name="email" class="form-control medical-input" required aria-describedby="editEmailHelp">
+            <div class="invalid-feedback">Please provide a valid email address.</div>
+          </div>
+          <div class="col-12"><hr><h6>Professional Information</h6></div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label medical-label" for="edit-experience">Years of Experience</label>
+            <input type="number" id="edit-experience" name="professionalInfo[yearsOfExperience]" class="form-control medical-input" min="0">
+          </div>
+          <div class="col-12"><hr><h6>Functions</h6></div>
+          <div class="col-12 mb-3">
+            <label class="form-label medical-label">Assign Functions</label>
+            <div class="form-check">
+              <% functions.forEach(func => { %>
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="edit-function-<%= func._id %>" name="functions[]" value="<%= func._id %>">
+                  <label class="form-check-label" for="edit-function-<%= func._id %>">
+                    <%= func.name %>
+                  </label>
+                </div>
+              <% }); %>
+            </div>
+          </div>
+        </div>
+        <!-- Error messages container -->
+        <div id="edit-staff-form-errors" class="alert alert-danger d-none" role="alert">
+          <h6 class="alert-heading"><i class="bi bi-exclamation-triangle-fill"></i> Please correct the following errors:</h6>
+          <ul id="edit-staff-error-list"></ul>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          <i class="bi bi-x-circle"></i> Cancel
+        </button>
+        <button type="submit" class="btn btn-medical-warning" id="edit-staff-submit-btn">
+          <span class="spinner-border spinner-border-sm d-none" role="status"></span>
+          <i class="bi bi-check-circle"></i> Update Staff
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

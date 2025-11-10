@@ -1,0 +1,121 @@
+<div class="container fade-in-up">
+  <div class="page-header">
+    <h2><i class="bi bi-door-open-fill"></i> Operating Rooms Management</h2>
+    <p class="mb-0">Manage OR facilities, equipment, and scheduling</p>
+  </div>
+
+  <button class="btn btn-medical-success mb-3" data-bs-toggle="modal" data-bs-target="#newRoomModal">
+    <i class="bi bi-plus-lg"></i> Add Operating Room
+  </button>
+
+  <table class="table medical-table">
+    <thead>
+      <tr>
+        <th>Room Number</th>
+        <th>Name</th>
+        <th>Type</th>
+        <th>Location</th>
+        <th>Status</th>
+        <th>Hourly Rate</th>
+        <th>Equipment</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% rooms.forEach(room => { %>
+      <tr>
+        <td><strong><%= room.roomNumber %></strong></td>
+        <td><%= room.name %></td>
+        <td><span class="badge bg-info"><%= room.type %></span></td>
+        <td><%= room.location?.building %> - Floor <%= room.location?.floor %></td>
+        <td>
+          <% if (room.status === 'available') { %>
+            <span class="badge bg-success">Available</span>
+          <% } else if (room.status === 'occupied') { %>
+            <span class="badge bg-warning">Occupied</span>
+          <% } else if (room.status === 'maintenance') { %>
+            <span class="badge bg-danger">Maintenance</span>
+          <% } else { %>
+            <span class="badge bg-secondary"><%= room.status %></span>
+          <% } %>
+        </td>
+        <td>$<%= room.costs?.hourlyRate?.toFixed(2) %>/hr</td>
+        <td>
+          <% if (room.capacity?.hasXray) { %><i class="bi bi-record-circle text-primary" title="X-ray"></i><% } %>
+          <% if (room.capacity?.hasCT) { %><i class="bi bi-cpu text-success" title="CT"></i><% } %>
+          <% if (room.capacity?.hasMRI) { %><i class="bi bi-magnet text-danger" title="MRI"></i><% } %>
+          <% if (room.capacity?.hasLaminarFlow) { %><i class="bi bi-wind text-info" title="Laminar Flow"></i><% } %>
+        </td>
+        <td>
+          <button class="btn btn-medical-warning btn-sm"
+                  data-bs-toggle="modal" data-bs-target="#editRoomModal"
+                  data-id="<%= room._id %>"
+                  data-roomnumber="<%= room.roomNumber %>"
+                  data-name="<%= room.name %>"
+                  data-building="<%= room.location?.building || '' %>"
+                  data-floor="<%= room.location?.floor || '' %>"
+                  data-wing="<%= room.location?.wing || '' %>"
+                  data-type="<%= room.type %>"
+                  data-status="<%= room.status %>"
+                  data-maxstaff="<%= room.capacity?.maxStaff || 8 %>"
+                  data-haslaminarflow="<%= room.capacity?.hasLaminarFlow %>"
+                  data-hasxray="<%= room.capacity?.hasXray %>"
+                  data-hasct="<%= room.capacity?.hasCT %>"
+                  data-hasmri="<%= room.capacity?.hasMRI %>"
+                  data-hourlyrate="<%= room.costs?.hourlyRate %>"
+                  data-setupfee="<%= room.costs?.setupFee %>"
+                  data-cleaningfee="<%= room.costs?.cleaningFee %>"
+                  data-weekendsurcharge="<%= room.costs?.weekendSurcharge %>"
+                  data-nightsurcharge="<%= room.costs?.nightSurcharge %>"
+                  data-emergencysurcharge="<%= room.costs?.emergencySurcharge %>">
+            <i class="bi bi-pencil"></i>
+          </button>
+          <button class="btn btn-medical-danger btn-sm"
+                  data-bs-toggle="modal" data-bs-target="#deleteRoomModal"
+                  data-id="<%= room._id %>"
+                  data-name="<%= room.roomNumber %> - <%= room.name %>">
+            <i class="bi bi-trash"></i>
+          </button>
+        </td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('new') %>
+<%- include('edit') %>
+<%- include('delete') %>
+
+<script>
+  var editModal = document.getElementById('editRoomModal');
+  editModal && editModal.addEventListener('show.bs.modal', function (event) {
+    var b = event.relatedTarget;
+    document.getElementById('edit-id').value = b.dataset.id || '';
+    document.getElementById('edit-roomnumber').value = b.dataset.roomnumber || '';
+    document.getElementById('edit-name').value = b.dataset.name || '';
+    document.getElementById('edit-building').value = b.dataset.building || '';
+    document.getElementById('edit-floor').value = b.dataset.floor || '';
+    document.getElementById('edit-wing').value = b.dataset.wing || '';
+    document.getElementById('edit-type').value = b.dataset.type || '';
+    document.getElementById('edit-status').value = b.dataset.status || '';
+    document.getElementById('edit-maxstaff').value = b.dataset.maxstaff || '';
+    document.getElementById('edit-haslaminarflow').checked = b.dataset.haslaminarflow === 'true';
+    document.getElementById('edit-hasxray').checked = b.dataset.hasxray === 'true';
+    document.getElementById('edit-hasct').checked = b.dataset.hasct === 'true';
+    document.getElementById('edit-hasmri').checked = b.dataset.hasmri === 'true';
+    document.getElementById('edit-hourlyrate').value = b.dataset.hourlyrate || '';
+    document.getElementById('edit-setupfee').value = b.dataset.setupfee || '';
+    document.getElementById('edit-cleaningfee').value = b.dataset.cleaningfee || '';
+    document.getElementById('edit-weekendsurcharge').value = b.dataset.weekendsurcharge || '';
+    document.getElementById('edit-nightsurcharge').value = b.dataset.nightsurcharge || '';
+    document.getElementById('edit-emergencysurcharge').value = b.dataset.emergencysurcharge || '';
+  });
+
+  var deleteModal = document.getElementById('deleteRoomModal');
+  deleteModal && deleteModal.addEventListener('show.bs.modal', function (event) {
+    var b = event.relatedTarget;
+    document.getElementById('delete-id').value = b.dataset.id || '';
+    document.getElementById('delete-name').innerText = b.dataset.name || '';
+  });
+</script>

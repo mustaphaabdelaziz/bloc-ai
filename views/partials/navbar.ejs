@@ -1,0 +1,102 @@
+<nav class="navbar navbar-expand-lg navbar-dark medical-navbar mb-4">
+  <div class="container-fluid">
+    <a class="navbar-brand d-flex align-items-center" href="/">
+      <div class="brand-icon me-2">
+        <i class="bi bi-heart-pulse-fill"></i>
+      </div>
+      <div class="brand-text">
+        <span class="brand-title">ORMIS</span>
+        <small class="brand-subtitle">Operating Room Management</small>
+      </div>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="mainNavbar">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item">
+          <a class="nav-link <%= page === 'dashboard' ? 'active' : '' %>" href="/">
+            <i class="bi bi-speedometer2"></i> Dashboard
+          </a>
+        </li>
+        <% if (currentUser && currentUser.role === 'admin') { %>
+          <li class="nav-item">
+            <a class="nav-link <%= page === 'surgeons' ? 'active' : '' %>" href="/surgeons">
+              <i class="bi bi-person-badge-fill"></i> Surgeons
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link <%= page === 'patients' ? 'active' : '' %>" href="/patients">
+              <i class="bi bi-person-hearts"></i> Patients
+            </a>
+          </li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="configDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">
+              <i class="bi bi-gear-fill"></i> Configuration
+            </a>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item <%= page === 'specialties' ? 'active' : '' %>" href="/specialties"><i class="bi bi-bookmark-star-fill me-2"></i>Specialties</a></li>
+              <li><a class="dropdown-item <%= page === 'functions' ? 'active' : '' %>" href="/functions"><i class="bi bi-gear-fill me-2"></i>Functions</a></li>
+              <li><a class="dropdown-item <%= page === 'users' ? 'active' : '' %>" href="/users"><i class="bi bi-people-fill me-2"></i>Users</a></li>
+              <li><a class="dropdown-item <%= page === 'medicalstaff' ? 'active' : '' %>" href="/medicalstaff"><i class="bi bi-person-workspace me-2"></i>Medical Staff</a></li>
+              <li><a class="dropdown-item <%= page === 'categories' ? 'active' : '' %>" href="/categories"><i class="bi bi-tag-fill me-2"></i>Catégories Matériel</a></li>
+              <% if (currentUser && (currentUser.role === 'ormanager' || currentUser.role === 'admin')) { %>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item <%= page === 'prestations' ? 'active' : '' %>" href="/prestations"><i class="bi bi-file-medical-fill me-2"></i>Prestations</a></li>
+              <% } %>
+            </ul>
+          </li>
+        <% } %>
+        <% if (currentUser && (currentUser.role === 'ormanager' || currentUser.role === 'admin')) { %>
+          <li class="nav-item">
+            <a class="nav-link <%= page === 'surgeries' ? 'active' : '' %>" href="/surgeries">
+              <i class="bi bi-clipboard2-pulse-fill"></i> Surgeries
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link <%= page === 'rooms' ? 'active' : '' %>" href="/rooms">
+              <i class="bi bi-door-open-fill"></i> Operating Rooms
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link <%= page === 'materials' ? 'active' : '' %>" href="/materials">
+              <i class="bi bi-box-seam-fill"></i> Materials
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link <%= page === 'reports' ? 'active' : '' %>" href="/reports">
+              <i class="bi bi-bar-chart-line-fill"></i> Reports
+            </a>
+          </li>
+        <% } %>
+      </ul>
+      <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+        <% if (currentUser) { %>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">
+              <i class="bi bi-person-circle"></i> <%= currentUser.firstName %>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="/profile"><i class="bi bi-person-fill me-2"></i>Profile</a></li>
+              <li><a class="dropdown-item" href="/settings"><i class="bi bi-gear-fill me-2"></i>Settings</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item text-danger" href="/logout"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+            </ul>
+          </li>
+          
+        <% } else { %>
+          <li class="nav-item">
+            <a class="nav-link" href="/login">
+              <i class="bi bi-box-arrow-in-right"></i> Login
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/register">
+              <i class="bi bi-person-plus-fill"></i> Register
+            </a>
+          </li>
+        <% } %>
+      </ul>
+    </div>
+  </div>
+</nav>

@@ -1,0 +1,96 @@
+<div class="container fade-in-up">
+  <div class="page-header">
+    <h2><i class="bi bi-person-hearts"></i> Patients Management</h2>
+    <p class="mb-0">Manage patient records and medical information</p>
+  </div>
+
+  <button class="btn btn-medical-success mb-3" data-bs-toggle="modal" data-bs-target="#newPatientModal">
+    <i class="bi bi-plus-lg"></i> Add Patient
+  </button>
+
+  <table class="table medical-table">
+    <thead>
+      <tr>
+        <th>MRN</th>
+        <th>Name</th>
+        <th>National ID</th>
+        <th>DOB</th>
+        <th>Gender</th>
+        <th>Blood Type</th>
+        <th>Phone</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% patients.forEach(patient => { %>
+      <tr>
+        <td><%= patient.medicalRecordNumber %></td>
+        <td><%= patient.firstName %> <%= patient.lastName %></td>
+        <td><%= patient.nationalId %></td>
+        <td><%= patient.dateOfBirth ? patient.dateOfBirth.toLocaleDateString() : '' %></td>
+        <td><span class="badge bg-info"><%= patient.gender %></span></td>
+        <td><span class="badge bg-danger"><%= patient.bloodType || 'N/A' %></span></td>
+        <td><%= patient.contactInfo.phone %></td>
+        <td>
+          <button class="btn btn-medical-warning btn-sm"
+                  data-bs-toggle="modal" data-bs-target="#editPatientModal"
+                  data-id="<%= patient._id %>"
+                  data-mrn="<%= patient.medicalRecordNumber %>"
+                  data-nationalid="<%= patient.nationalId %>"
+                  data-firstname="<%= patient.firstName %>"
+                  data-lastname="<%= patient.lastName %>"
+                  data-dob="<%= patient.dateOfBirth ? patient.dateOfBirth.toISOString().split('T')[0] : '' %>"
+                  data-gender="<%= patient.gender %>"
+                  data-bloodtype="<%= patient.bloodType %>"
+                  data-phone="<%= patient.contactInfo.phone %>"
+                  data-email="<%= patient.contactInfo.email || '' %>"
+                  data-emergencyname="<%= patient.emergencyContact.name %>"
+                  data-emergencyrel="<%= patient.emergencyContact.relationship %>"
+                  data-emergencyphone="<%= patient.emergencyContact.phone %>">
+            <i class="bi bi-pencil"></i>
+          </button>
+          <button class="btn btn-medical-danger btn-sm"
+                  data-bs-toggle="modal" data-bs-target="#deletePatientModal"
+                  data-id="<%= patient._id %>"
+                  data-name="<%= patient.firstName %> <%= patient.lastName %>">
+            <i class="bi bi-trash"></i>
+          </button>
+        </td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('new') %>
+<%- include('edit') %>
+<%- include('delete') %>
+
+<script>
+  // Edit modal
+  var editModal = document.getElementById('editPatientModal');
+  editModal && editModal.addEventListener('show.bs.modal', function (event) {
+    var button = event.relatedTarget;
+    document.getElementById('edit-id').value = button.dataset.id || '';
+    document.getElementById('edit-mrn').value = button.dataset.mrn || '';
+    document.getElementById('edit-nationalid').value = button.dataset.nationalid || '';
+    document.getElementById('edit-firstname').value = button.dataset.firstname || '';
+    document.getElementById('edit-lastname').value = button.dataset.lastname || '';
+    document.getElementById('edit-dob').value = button.dataset.dob || '';
+    document.getElementById('edit-gender').value = button.dataset.gender || '';
+    document.getElementById('edit-bloodtype').value = button.dataset.bloodtype || '';
+    document.getElementById('edit-phone').value = button.dataset.phone || '';
+    document.getElementById('edit-email').value = button.dataset.email || '';
+    document.getElementById('edit-emergencyname').value = button.dataset.emergencyname || '';
+    document.getElementById('edit-emergencyrel').value = button.dataset.emergencyrel || '';
+    document.getElementById('edit-emergencyphone').value = button.dataset.emergencyphone || '';
+  });
+
+  // Delete modal
+  var deleteModal = document.getElementById('deletePatientModal');
+  deleteModal && deleteModal.addEventListener('show.bs.modal', function (event) {
+    var button = event.relatedTarget;
+    document.getElementById('delete-id').value = button.dataset.id || '';
+    document.getElementById('delete-name').innerText = button.dataset.name || '';
+  });
+</script>

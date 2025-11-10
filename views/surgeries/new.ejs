@@ -1,0 +1,489 @@
+<div class="modal fade medical-modal" id="newSurgeryModal" tabindex="-1">
+  <div class="modal-dialog modal-xl">
+    <form action="/surgeries" method="POST" class="modal-content">
+      <div class="modal-header bg-medical-primary text-white">
+        <h5 class="modal-title"><i class="bi bi-plus-circle-fill"></i> Programmer une nouvelle intervention</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" style="max-height: 75vh; overflow-y: auto;">
+        
+        <!-- STEP 1: SURGEON SELECTION -->
+        <div class="row mb-4 pb-4 border-bottom">
+          <div class="col-12 mb-3">
+            <h6><i class="bi bi-person-check-fill"></i> ÉTAPE 1: Sélectionner le chirurgien</h6>
+            <hr class="my-2">
+          </div>
+          <div class="col-md-12 mb-3">
+            <label class="form-label fw-bold">Chirurgien principal <span class="text-danger">*</span></label>
+            <select name="primarySurgeon" id="primarySurgeon" class="form-select medical-input" required>
+              <option value="">Choisir un chirurgien...</option>
+              <% surgeons.forEach(s => { %>
+                <option value="<%= s._id %>" data-specialties="<%= s.specialties && s.specialties.length > 0 ? s.specialties.map(sp => sp.specialty?._id?.toString() || sp.specialty?.toString()).join(',') : '' %>">
+                  Dr. <%= s.firstName %> <%= s.lastName %>
+                  <% if (s.specialties && s.specialties.length > 0) { %>
+                    (<%= s.specialties.map(sp => sp.specialty?.name || 'N/A').join(', ') %>)
+                  <% } %>
+                </option>
+              <% }) %>
+            </select>
+          </div>
+        </div>
+
+        <!-- STEP 2: INTERVENTION SELECTION (Filter by Doctor Specialty) -->
+        <div class="row mb-4 pb-4 border-bottom">
+          <div class="col-12 mb-3">
+            <h6><i class="bi bi-clipboard2-pulse"></i> ÉTAPE 2: Sélectionner l'intervention</h6>
+            <hr class="my-2">
+          </div>
+          <div class="col-md-12 mb-3">
+            <label class="form-label fw-bold">Intervention prévue <span class="text-danger">*</span></label>
+            <input type="text" id="prestationSearch" class="form-control medical-input" placeholder="Rechercher une intervention..." autocomplete="off">
+            <select name="plannedProcedure" id="prestationSelect" class="form-select medical-input" required style="margin-top: 8px;">
+              <option value="">Choisir une intervention...</option>
+              <% prestations.forEach(pr => { %>
+                <option value="<%= pr._id %>" data-specialty="<%= pr.specialty?._id || pr.specialty || '' %>" data-code="<%= pr.code %>" data-name="<%= pr.designation %>" data-duration="<%= pr.duration %>">
+                  <%= pr.code %> - <%= pr.designation %>
+                </option>
+              <% }) %>
+            </select>
+            <small class="form-text text-muted d-block mt-2">Les interventions s'affichent selon la spécialité du chirurgien sélectionné</small>
+          </div>
+        </div>
+
+        <!-- STEP 3: PATIENT, DIAGNOSIS, AND URGENCE -->
+        <div class="row mb-4 pb-4 border-bottom">
+          <div class="col-12 mb-3">
+            <h6><i class="bi bi-person-hearts"></i> ÉTAPE 3: Patient, diagnostic et urgence</h6>
+            <hr class="my-2">
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label fw-bold">Sélectionner le patient <span class="text-danger">*</span></label>
+            <select name="patient" class="form-select medical-input" required>
+              <option value="">Choisir un patient...</option>
+              <% patients.forEach(p => { %>
+                <option value="<%= p._id %>"><%= p.medicalRecordNumber %> - <%= p.firstName %> <%= p.lastName %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label fw-bold">Diagnostic principal <span class="text-danger">*</span></label>
+            <input type="text" name="primaryDiagnosis" class="form-control medical-input" placeholder="ex. Appendicite aiguë" required>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label fw-bold">Urgence <span class="text-danger">*</span></label>
+            <select name="urgency" class="form-select medical-input" required>
+              <option value="">Sélectionnez...</option>
+              <option value="elective">Élective</option>
+              <option value="urgent">Urgente</option>
+              <option value="emergency">Urgence</option>
+              <option value="life-threatening">Critique</option>
+            </select>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label fw-bold">Anesthésiologue <span class="text-danger">*</span></label>
+            <select name="anesthesiologist" class="form-select medical-input" required>
+              <option value="">Choisir un anesthésiologue...</option>
+              <% if (typeof staff !== 'undefined' && staff && staff.length > 0) { %>
+                <% staff.forEach(s => { %>
+                  <option value="<%= s._id %>"><%= s.firstName %> <%= s.lastName %></option>
+                <% }); %>
+              <% } else { %>
+                <option value="" disabled>Aucun personnel disponible</option>
+              <% } %>
+            </select>
+          </div>
+        </div>
+
+        <!-- STEP 4: ADDITIONAL STAFF -->
+        <div class="row mb-4 pb-4 border-bottom">
+          <div class="col-12 mb-3">
+            <h6><i class="bi bi-people"></i> ÉTAPE 4: Équipe chirurgicale (Optionnel)</h6>
+            <hr class="my-2">
+          </div>
+          <div id="additional-staff-container" class="col-md-12">
+            <div class="row additional-staff-row">
+              <div class="col-md-5 mb-2">
+                <label for="staffMember-1" class="form-label fw-bold mb-1">Membre du personnel</label>
+                <select id="staffMember-1" name="staffMember[]" class="form-select medical-input staff-select" aria-label="Membre du personnel">
+                  <option value="">— Choisir un membre du personnel —</option>
+                  <% if (typeof staff !== 'undefined' && staff && staff.length > 0) { %>
+                    <% staff.forEach(s => { %>
+          <option value="<%= s._id %>" 
+            data-functions="<%= s.functions && s.functions.length > 0 ? s.functions.map(f => JSON.stringify({id: f._id, name: (f.designation || f.name || f.title || '')})).join('|||') : '' %>">
+                        <%= s.firstName %> <%= s.lastName %>
+                      </option>
+                    <% }); %>
+                  <% } else { %>
+                    <option value="" disabled>Aucun personnel disponible</option>
+                  <% } %>
+                </select>
+              </div>
+              <div class="col-md-4 mb-2">
+                <label for="staffRole-1" class="form-label fw-bold mb-1">Fonction</label>
+                <select id="staffRole-1" name="staffRole[]" class="form-select medical-input staff-role-select" required aria-label="Fonction">
+                  <option value="">— Choisir une fonction —</option>
+                </select>
+              </div>
+              <div class="col-md-3 mb-2">
+                <button type="button" class="btn btn-sm btn-outline-success add-staff" title="Ajouter un membre"><i class="bi bi-plus"></i></button>
+                <button type="button" class="btn btn-sm btn-outline-danger remove-staff d-none" title="Supprimer"><i class="bi bi-dash"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 5: OPERATING ROOM & SCHEDULE -->
+        <div class="row mb-4 pb-4 border-bottom">
+          <div class="col-12 mb-3">
+            <h6><i class="bi bi-door-open"></i> ÉTAPE 5: Bloc opératoire & Horaire</h6>
+            <hr class="my-2">
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label fw-bold">Bloc opératoire <span class="text-danger">*</span></label>
+            <select name="operatingRoom" class="form-select medical-input" required>
+              <option value="">Choisir un bloc...</option>
+              <% rooms.forEach(r => { %>
+                <option value="<%= r._id %>"><%= r.roomNumber %> - <%= r.name %> (<%= r.type %>)</option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label fw-bold">Date prévue <span class="text-danger">*</span></label>
+            <input type="date" name="scheduledDate" class="form-control medical-input" required>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label fw-bold">Heure de début <span class="text-danger">*</span></label>
+            <input type="time" name="scheduledStartTime" class="form-control medical-input" required>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label fw-bold">Heure de fin <span class="text-danger">*</span></label>
+            <input type="time" name="scheduledEndTime" class="form-control medical-input" required>
+          </div>
+        </div>
+
+        <!-- STEP 6: MATERIALS -->
+        <div class="row mb-4 pb-4 border-bottom">
+          <div class="col-12 mb-3">
+            <h6><i class="bi bi-box-seam"></i> ÉTAPE 6: Matériel (Optionnel)</h6>
+            <small class="text-muted d-block">Les matériels s'affichent selon la spécialité du chirurgien sélectionné</small>
+            <hr class="my-2">
+          </div>
+          <div id="materials-container" class="col-md-12">
+            <div class="row material-row">
+              <div class="col-md-5 mb-2">
+                <select name="material[]" class="form-select medical-input material-select">
+                  <option value="">Choisir un matériel...</option>
+                  <% materials.forEach(m => { %>
+                    <option value="<%= m._id %>" data-specialties="<%= m.specialties && m.specialties.length > 0 ? m.specialties.map(s => s.toString()).join(',') : '' %>">
+                      <%= m.code %> - <%= m.designation %> (Stock: <%= m.inventory.currentStock %>)
+                    </option>
+                  <% }) %>
+                </select>
+              </div>
+              <div class="col-md-4 mb-2">
+                <input type="number" name="materialQty[]" class="form-control medical-input" placeholder="Quantité" min="1">
+              </div>
+              <div class="col-md-3 mb-2">
+                <button type="button" class="btn btn-sm btn-outline-success add-material" title="Ajouter"><i class="bi bi-plus"></i></button>
+                <button type="button" class="btn btn-sm btn-outline-danger remove-material d-none" title="Supprimer"><i class="bi bi-dash"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 7: DOCUMENTATION -->
+        <div class="row">
+          <div class="col-12 mb-3">
+            <h6><i class="bi bi-file-earmark-check"></i> ÉTAPE 7: Documentation</h6>
+            <hr class="my-2">
+          </div>
+          <div class="col-md-6 mb-3">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="consentSigned" id="consentSigned">
+              <label class="form-check-label" for="consentSigned">Formulaire de consentement signé</label>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      </div>
+      <div class="modal-footer bg-light">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+        <button type="submit" class="btn btn-medical-success"><i class="bi bi-check-circle"></i> Programmer l'intervention</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // Store all surgeons data for specialty matching
+  const surgeonData = {};
+  <% surgeons.forEach(s => { %>
+    surgeonData['<%= s._id %>'] = {
+      specialties: '<%= s.specialties && s.specialties.length > 0 ? s.specialties.map(sp => sp.specialty?._id?.toString() || sp.specialty?.toString()).join(',') : '' %>'
+    };
+  <% }); %>
+
+  // surgeonData prepared for client-side filtering
+
+  const primarySurgeon = document.getElementById('primarySurgeon');
+  const prestationSearch = document.getElementById('prestationSearch');
+  const prestationSelect = document.getElementById('prestationSelect');
+  const allPrestationOptions = Array.from(prestationSelect.options);
+
+  // allPrestationOptions prepared for client-side filtering
+
+  // Filter prestations based on surgeon specialty - ONLY show matching specialties
+  function updatePrestationOptions() {
+    const selectedSurgeonId = primarySurgeon.value;
+    
+    if (!selectedSurgeonId) {
+      // No surgeon selected - hide all prestations except empty option
+      allPrestationOptions.forEach(option => {
+        option.style.display = option.value === '' ? 'block' : 'none';
+      });
+      if (prestationSearch) prestationSearch.value = '';
+      if (prestationSelect) prestationSelect.value = '';
+      return;
+    }
+    
+    const surgeonSpecialties = surgeonData[selectedSurgeonId] 
+      ? surgeonData[selectedSurgeonId].specialties.split(',').filter(s => s)
+      : [];
+
+    let visibleCount = 0;
+    allPrestationOptions.forEach(option => {
+      if (option.value === '') {
+        option.style.display = 'block';
+      } else {
+        const prestationSpecialty = option.dataset.specialty || '';
+        // Only show if prestation specialty matches one of surgeon's specialties
+        const show = prestationSpecialty && surgeonSpecialties.includes(prestationSpecialty);
+        
+        option.style.display = show ? 'block' : 'none';
+        if (show) visibleCount++;
+      }
+    });
+    // visibleCount available if needed
+
+    // Reset search
+    if (prestationSearch) prestationSearch.value = '';
+    if (prestationSelect) prestationSelect.value = '';
+  }
+
+  // Prestation search functionality
+  prestationSearch?.addEventListener('input', function(e) {
+    const searchTerm = e.target.value.toLowerCase();
+    
+    allPrestationOptions.forEach(option => {
+      if (option.value === '') {
+        option.style.display = 'block';
+      } else {
+        const isHidden = option.style.display === 'none';
+        if (isHidden && !searchTerm) {
+          return;
+        }
+        
+        const code = option.dataset.code?.toLowerCase() || '';
+        const name = option.dataset.name?.toLowerCase() || '';
+        const matchesSearch = code.includes(searchTerm) || name.includes(searchTerm);
+        
+        if (searchTerm === '') {
+          updatePrestationOptions();
+        } else if (matchesSearch) {
+          option.style.display = 'block';
+        } else {
+          option.style.display = 'none';
+        }
+      }
+    });
+  });
+
+  primarySurgeon?.addEventListener('change', function() {
+    updatePrestationOptions();
+    updateMaterialOptions();
+  });
+
+  // Filter materials based on surgeon specialty
+  function updateMaterialOptions() {
+    const selectedSurgeonId = primarySurgeon.value;
+    const surgeonSpecialties = selectedSurgeonId && surgeonData[selectedSurgeonId] 
+      ? surgeonData[selectedSurgeonId].specialties.split(',').filter(s => s)
+      : [];
+
+    const materialSelects = document.querySelectorAll('.material-select');
+    materialSelects.forEach(select => {
+      const options = Array.from(select.options);
+      options.forEach(option => {
+        if (option.value === '') {
+          option.style.display = 'block';
+        } else {
+          const materialSpecialties = option.dataset.specialties?.split(',').filter(s => s) || [];
+          const show = materialSpecialties.length === 0 || 
+                       materialSpecialties.some(ms => surgeonSpecialties.includes(ms));
+          option.style.display = show ? 'block' : 'none';
+        }
+      });
+    });
+  }
+
+  // Staff role auto-fill from profession - now populates dropdown with functions
+  document.addEventListener('change', function(e) {
+    if (e.target.classList.contains('staff-select')) {
+      const selectedOption = e.target.options[e.target.selectedIndex];
+      const functionsData = selectedOption?.dataset.functions || '';
+      const roleSelect = e.target.closest('.additional-staff-row').querySelector('.staff-role-select');
+      
+      if (roleSelect) {
+  // Clear existing options except the first one
+  roleSelect.innerHTML = '<option value="">— Choisir une fonction —</option>';
+        
+        if (functionsData) {
+          // Parse functions data
+          const functions = functionsData.split('|||').map(f => {
+            try {
+              return JSON.parse(f);
+            } catch (e) {
+              return null;
+            }
+          }).filter(f => f);
+          
+          // Add function options (guard against missing names)
+          functions.forEach(func => {
+            if (!func) return;
+            const name = func.name || '';
+            const id = func.id || '';
+            // prefer readable name, fallback to id; skip if neither
+            const val = name || id;
+            if (!val) return;
+            const option = document.createElement('option');
+            option.value = val;
+            option.textContent = name || (`Fonction ${id}`);
+            roleSelect.appendChild(option);
+          });
+
+          // Auto-select first function if only one valid exists
+          const validFunctions = functions.filter(f => (f && (f.name || f.id)));
+          if (validFunctions.length === 1) {
+            roleSelect.value = validFunctions[0].name || validFunctions[0].id;
+          }
+        } else {
+          // No functions - add generic option
+          const option = document.createElement('option');
+          option.value = 'Assistant';
+          option.textContent = 'Assistant';
+          roleSelect.appendChild(option);
+        }
+      }
+    }
+  });
+
+  // Add more staff members (clone row and generate unique ids/for attributes)
+  document.addEventListener('click', function(e) {
+    if (e.target.closest('.add-staff')) {
+      e.preventDefault();
+      const container = document.getElementById('additional-staff-container');
+      const templateRow = container.querySelector('.additional-staff-row');
+      const newRow = templateRow.cloneNode(true);
+
+      // clear values in selects/inputs
+      newRow.querySelectorAll('select, input').forEach(el => {
+        el.value = '';
+      });
+
+      container.appendChild(newRow);
+
+      // assign unique ids and update label 'for' attributes for accessibility
+      const rows = container.querySelectorAll('.additional-staff-row');
+      const index = rows.length; // 1-based
+      const lastRow = rows[rows.length - 1];
+
+      const staffSelect = lastRow.querySelector('.staff-select');
+      const roleSelect = lastRow.querySelector('.staff-role-select');
+      const staffLabel = lastRow.querySelector('.col-md-5 label');
+      const roleLabel = lastRow.querySelector('.col-md-4 label');
+
+      if (staffSelect) {
+        const staffId = `staffMember-${index}`;
+        staffSelect.id = staffId;
+        if (staffLabel) staffLabel.htmlFor = staffId;
+      }
+
+      if (roleSelect) {
+        const roleId = `staffRole-${index}`;
+        roleSelect.id = roleId;
+        if (roleLabel) roleLabel.htmlFor = roleId;
+      }
+
+      updateRemovalButtons();
+    }
+  });
+
+  // Remove staff member
+  document.addEventListener('click', function(e) {
+    if (e.target.closest('.remove-staff')) {
+      e.preventDefault();
+      e.target.closest('.additional-staff-row').remove();
+      updateRemovalButtons();
+    }
+  });
+
+  // Add more materials
+  document.addEventListener('click', function(e) {
+    if (e.target.closest('.add-material')) {
+      e.preventDefault();
+      const container = document.getElementById('materials-container');
+      const newRow = container.querySelector('.material-row').cloneNode(true);
+      newRow.querySelectorAll('select, input').forEach(el => {
+        el.value = '';
+      });
+      
+      container.appendChild(newRow);
+      updateMaterialRemovalButtons();
+      updateMaterialOptions();
+    }
+  });
+
+  // Remove material
+  document.addEventListener('click', function(e) {
+    if (e.target.closest('.remove-material')) {
+      e.preventDefault();
+      e.target.closest('.material-row').remove();
+      updateMaterialRemovalButtons();
+    }
+  });
+
+  // Update staff removal buttons visibility
+  function updateRemovalButtons() {
+    const rows = document.querySelectorAll('.additional-staff-row');
+    if (rows.length > 1) {
+      document.querySelectorAll('.remove-staff').forEach(btn => btn.classList.remove('d-none'));
+      document.querySelectorAll('.add-staff').forEach(btn => btn.classList.add('d-none'));
+    } else {
+      document.querySelectorAll('.remove-staff').forEach(btn => btn.classList.add('d-none'));
+      document.querySelectorAll('.add-staff').forEach(btn => btn.classList.remove('d-none'));
+    }
+  }
+
+  // Update material removal buttons visibility
+  function updateMaterialRemovalButtons() {
+    const rows = document.querySelectorAll('.material-row');
+    if (rows.length > 1) {
+      document.querySelectorAll('.remove-material').forEach(btn => btn.classList.remove('d-none'));
+      document.querySelectorAll('.add-material').forEach(btn => btn.classList.add('d-none'));
+    } else {
+      document.querySelectorAll('.remove-material').forEach(btn => btn.classList.add('d-none'));
+      document.querySelectorAll('.add-material').forEach(btn => btn.classList.remove('d-none'));
+    }
+  }
+
+  // Initialize on load
+  document.addEventListener('DOMContentLoaded', function() {
+    updateRemovalButtons();
+    updateMaterialRemovalButtons();
+    if (primarySurgeon.value) {
+      updatePrestationOptions();
+      updateMaterialOptions();
+    }
+  });
+</script>

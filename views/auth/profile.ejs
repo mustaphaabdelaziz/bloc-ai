@@ -1,0 +1,76 @@
+<!-- views/auth/profile.ejs -->
+<div class="container fade-in-up">
+  <div class="page-header">
+    <h2><i class="bi bi-person-circle"></i> My Profile</h2>
+    <p class="mb-0">View and manage your account information</p>
+  </div>
+
+  <div class="row">
+    <div class="col-md-8">
+      <div class="card medical-card">
+        <div class="card-header medical-card-header">
+          <h5 class="card-title mb-0">Profile Information</h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label class="form-label">First Name</label>
+                <input type="text" class="form-control medical-input" value="<%= user.firstName %>" readonly>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label class="form-label">Last Name</label>
+                <input type="text" class="form-control medical-input" value="<%= user.lastName %>" readonly>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label class="form-label">Username</label>
+                <input type="text" class="form-control medical-input" value="<%= user.username %>" readonly>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label class="form-label">Email</label>
+                <input type="email" class="form-control medical-input" value="<%= user.email %>" readonly>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label class="form-label">Role</label>
+                <input type="text" class="form-control medical-input" value="<%= user.role %>" readonly>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label class="form-label">Phone</label>
+                <input type="tel" class="form-control medical-input" value="<%= user.phone || '' %>" readonly>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card medical-card">
+        <div class="card-header medical-card-header">
+          <h5 class="card-title mb-0">Account Status</h5>
+        </div>
+        <div class="card-body text-center">
+          <div class="mb-3">
+            <i class="bi bi-person-circle" style="font-size: 3rem; color: var(--medical-primary);"></i>
+          </div>
+          <h6><%= user.firstName %> <%= user.lastName %></h6>
+          <span class="badge bg-medical-primary"><%= user.role %></span>
+          <p class="text-muted mt-2">Member since: <%= user.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'N/A' %></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

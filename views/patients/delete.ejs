@@ -1,0 +1,32 @@
+<div class="modal fade medical-modal" id="deletePatientModal" tabindex="-1" aria-labelledby="deletePatientModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <form action="/patients/delete" method="POST" class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="deletePatientModalLabel"><i class="bi bi-trash"></i> Delete Patient</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="text-center mb-3">
+          <i class="bi bi-exclamation-triangle-fill text-warning" style="font-size: 3rem;"></i>
+        </div>
+        <input type="hidden" id="delete-id" name="id">
+        <p class="text-center mb-3">
+          Are you sure you want to delete patient <strong><span id="delete-name"></span></strong>?
+        </p>
+        <div class="alert alert-danger" role="alert">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+          <strong>Warning:</strong> This action cannot be undone. All patient records and associated data will be permanently deleted.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          <i class="bi bi-x-circle"></i> Cancel
+        </button>
+        <button type="submit" class="btn btn-medical-danger" id="delete-patient-submit-btn">
+          <span class="spinner-border spinner-border-sm d-none" role="status"></span>
+          <i class="bi bi-trash"></i> Delete Patient
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

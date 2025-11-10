@@ -1,0 +1,227 @@
+<!-- Add Arrival Modal -->
+<div class="modal fade medical-modal" id="addArrivalModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <form action="/materials/<%= material._id %>/arrivals" method="POST" class="modal-content">
+      <div class="modal-header bg-success text-white">
+        <div>
+          <h5 class="modal-title mb-0"><i class="bi bi-box-seam-fill"></i> Enregistrer un nouvel arrivage</h5>
+          <small class="text-light">Ajouter un nouveau lot de matériel</small>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" name="materialId" value="<%= material._id %>">
+        
+        <div class="alert alert-info border-0" role="alert">
+          <i class="bi bi-info-circle-fill"></i> <strong>Matériel:</strong> <%= material.designation %> 
+          <span class="badge bg-secondary ms-2"><%= material.code %></span>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-bold">
+              <i class="bi bi-tag-fill text-info"></i> Numéro de lot
+            </label>
+            <input type="text" name="lotNumber" class="form-control medical-input" placeholder="LOT-2025-001" required>
+            <small class="text-muted d-block mt-1">Identifiant unique du lot</small>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-bold">
+              <i class="bi bi-boxes text-warning"></i> Quantité reçue
+            </label>
+            <div class="input-group">
+              <input type="number" name="quantity" class="form-control medical-input" placeholder="0" min="1" required>
+              <span class="input-group-text"><%= material.unitOfMeasure %></span>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-bold">
+              <i class="bi bi-currency-dollar text-success"></i> Prix d'achat unitaire
+            </label>
+            <div class="input-group">
+              <input type="number" name="purchasePrice" class="form-control medical-input" placeholder="0.00" step="0.01" min="0" required>
+              <span class="input-group-text">DA</span>
+            </div>
+            <small class="text-muted d-block mt-1">Pour le calcul du prix moyen pondéré</small>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-bold">
+              <i class="bi bi-calendar-event text-primary"></i> Date de fabrication
+            </label>
+            <input type="date" name="manufactureDate" class="form-control medical-input">
+            <small class="text-muted d-block mt-1">Optionnel</small>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-bold">
+              <i class="bi bi-calendar-x text-danger"></i> Date d'expiration
+            </label>
+            <input type="date" name="expiryDate" class="form-control medical-input" <% if (material.tracking.requiresExpiryDate) { %>required<% } %>>
+            <small class="text-muted d-block mt-1"><% if (material.tracking.requiresExpiryDate) { %><span class="badge bg-danger">Requis</span><% } else { %>Optionnel<% } %></small>
+          </div>
+        </div>
+
+        <div class="alert alert-light border border-2 mt-4" role="alert">
+          <h6 class="mb-3"><i class="bi bi-bar-chart-fill text-primary"></i> Projection du stock</h6>
+          <div class="row small">
+            <div class="col-6">
+              <span class="text-muted">Stock actuel:</span><br>
+              <strong class="text-dark"><%= material.inventory.currentStock %> <%= material.unitOfMeasure %></strong>
+            </div>
+            <div class="col-6">
+              <span class="text-muted">Après arrivage:</span><br>
+              <strong class="text-success" id="projectedStock"><%= material.inventory.currentStock %> <%= material.unitOfMeasure %></strong>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          <i class="bi bi-x-circle"></i> Annuler
+        </button>
+        <button type="submit" class="btn btn-success">
+          <i class="bi bi-check-circle"></i> Enregistrer l'arrivage
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Delete Arrival Modal -->
+<div class="modal fade medical-modal" id="deleteArrivalModal" tabindex="-1">
+  <div class="modal-dialog">
+    <form action="" method="POST" class="modal-content">
+      <input type="hidden" name="materialId" value="<%= material._id %>">
+      <input type="hidden" name="batchIndex" id="delete-batch-index">
+      
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title"><i class="bi bi-trash"></i> Supprimer le lot</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-warning border-0">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+          <strong>Attention!</strong> Êtes-vous sûr de vouloir supprimer ce lot?
+        </div>
+        <div class="row mb-3">
+          <div class="col-6">
+            <small class="text-muted d-block mb-1">Numéro de lot</small>
+            <span id="delete-lot-number" class="badge bg-info fs-6"></span>
+          </div>
+          <div class="col-6">
+            <small class="text-muted d-block mb-1">Quantité</small>
+            <span id="delete-quantity" class="badge bg-warning fs-6"></span>
+          </div>
+        </div>
+        <p class="text-muted small mb-0">
+          <i class="bi bi-info-circle"></i> Cette action supprimera le lot et réduira le stock si le lot est disponible.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          <i class="bi bi-x-circle"></i> Annuler
+        </button>
+        <button type="submit" class="btn btn-danger" formaction="/materials/<%= material._id %>/arrivals/<span id="form-batch-index"></span>/delete">
+          <i class="bi bi-trash"></i> Supprimer
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Update Status Modal -->
+<div class="modal fade medical-modal" id="updateStatusModal" tabindex="-1">
+  <div class="modal-dialog">
+    <form action="" method="POST" class="modal-content">
+      <input type="hidden" name="materialId" value="<%= material._id %>">
+      <input type="hidden" name="batchIndex" id="status-batch-index">
+      
+      <div class="modal-header bg-info text-white">
+        <h5 class="modal-title"><i class="bi bi-arrow-repeat"></i> Mettre à jour le statut</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label fw-bold">
+            <i class="bi bi-toggle2-on"></i> Nouveau statut
+          </label>
+          <select name="status" id="status-select" class="form-select form-select-lg medical-input" required>
+            <option value="">-- Sélectionner le statut --</option>
+            <option value="quarantine">🔒 Quarantaine</option>
+            <option value="available">✓ Disponible</option>
+            <option value="expired">⏰ Expiré</option>
+            <option value="recalled">⚠️ Rappelé</option>
+            <option value="consumed">✓✓ Consommé</option>
+          </select>
+          <small class="text-muted d-block mt-2">
+            <strong>Définitions des statuts:</strong>
+            <ul class="mb-0 mt-2 ps-3 small">
+              <li><strong>Quarantaine:</strong> En attente de contrôle qualité</li>
+              <li><strong>Disponible:</strong> Prêt à l'utilisation</li>
+              <li><strong>Expiré:</strong> Date d'expiration dépassée</li>
+              <li><strong>Rappelé:</strong> Sujet à rappel / Retiré</li>
+              <li><strong>Consommé:</strong> Utilisé/épuisé</li>
+            </ul>
+          </small>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          <i class="bi bi-x-circle"></i> Annuler
+        </button>
+        <button type="submit" class="btn btn-info" formaction="/materials/<%= material._id %>/arrivals/<span id="form-status-batch-index"></span>/status">
+          <i class="bi bi-check-circle"></i> Mettre à jour
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // Add Arrival Modal - Calculate projected stock
+  document.getElementById('addArrivalModal') && document.getElementById('addArrivalModal').addEventListener('shown.bs.modal', function() {
+    const quantityInput = document.querySelector('#addArrivalModal input[name="quantity"]');
+    const currentStock = <%= material.inventory.currentStock %>;
+    const unitMeasure = '<%= material.unitOfMeasure %>';
+    
+    quantityInput && quantityInput.addEventListener('input', function() {
+      const quantity = parseInt(this.value) || 0;
+      const projected = currentStock + quantity;
+      document.getElementById('projectedStock').textContent = projected + ' ' + unitMeasure;
+    });
+  });
+
+  // Delete Arrival Modal
+  var deleteArrivalModal = document.getElementById('deleteArrivalModal');
+  deleteArrivalModal && deleteArrivalModal.addEventListener('show.bs.modal', function (event) {
+    var button = event.relatedTarget;
+    var batchIndex = button.dataset.index;
+    var lotNumber = button.dataset.lotNumber;
+    var quantity = button.dataset.quantity;
+
+    document.getElementById('delete-batch-index').value = batchIndex;
+    document.getElementById('form-batch-index').textContent = batchIndex;
+    document.getElementById('delete-lot-number').textContent = lotNumber;
+    document.getElementById('delete-quantity').textContent = quantity;
+
+    var form = deleteArrivalModal.querySelector('form');
+    form.action = `/materials/<%= material._id %>/arrivals/${batchIndex}/delete`;
+  });
+
+  // Update Status Modal
+  var updateStatusModal = document.getElementById('updateStatusModal');
+  updateStatusModal && updateStatusModal.addEventListener('show.bs.modal', function (event) {
+    var button = event.relatedTarget;
+    var batchIndex = button.dataset.index;
+    var currentStatus = button.dataset.status;
+
+    document.getElementById('status-batch-index').value = batchIndex;
+    document.getElementById('form-status-batch-index').textContent = batchIndex;
+    document.getElementById('status-select').value = currentStatus;
+
+    var form = updateStatusModal.querySelector('form');
+    form.action = `/materials/<%= material._id %>/arrivals/${batchIndex}/status`;
+  });
+</script>

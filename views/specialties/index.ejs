@@ -1,0 +1,68 @@
+<div class="container fade-in-up">
+  <div class="page-header">
+    <h2><i class="bi bi-heart-pulse-fill"></i> Specialties Management</h2>
+    <p class="mb-0">Manage medical specialties and surgical disciplines</p>
+  </div>
+
+  <button class="btn btn-medical-success mb-3" data-bs-toggle="modal" data-bs-target="#newSpecialtyModal">
+    <i class="bi bi-plus-lg"></i> Add Specialty
+  </button>
+
+  <table class="table medical-table">
+    <thead>
+      <tr>
+        <th>Code</th>
+        <th>Name</th>
+        <th>Description</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% specialties.forEach(item => { %>
+        <tr>
+          <td><%= item.code %></td>
+          <td><%= item.name %></td>
+          <td><%= item.description %></td>
+          <td>
+            <button class="btn btn-medical-warning btn-sm"
+                    data-bs-toggle="modal" data-bs-target="#editSpecialtyModal"
+                    data-id="<%= item._id %>"
+                    data-code="<%= item.code %>"
+                    data-name="<%= item.name %>"
+                    data-description="<%= item.description %>">
+              <i class="bi bi-pencil"></i> Edit
+            </button>
+            <button class="btn btn-medical-danger btn-sm ms-1"
+                    data-bs-toggle="modal" data-bs-target="#deleteSpecialtyModal"
+                    data-id="<%= item._id %>"
+                    data-name="<%= item.name %>">
+              <i class="bi bi-trash"></i> Delete
+            </button>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+
+  <%- include('new') %>
+  <%- include('edit') %>
+  <%- include('delete') %>
+
+  <!-- JS to fill edit/delete modals -->
+  <script>
+    var editModal = document.getElementById('editSpecialtyModal');
+    editModal && editModal.addEventListener('show.bs.modal', function (event) {
+      var button = event.relatedTarget;
+    document.getElementById('edit-id').value = button.dataset.id || '';
+    document.getElementById('edit-code').value = button.dataset.code || '';
+    document.getElementById('edit-name').value = button.dataset.name || '';
+    document.getElementById('edit-description').value = button.dataset.description || '';
+  });
+
+  var deleteModal = document.getElementById('deleteSpecialtyModal');
+  deleteModal && deleteModal.addEventListener('show.bs.modal', function (event) {
+    var button = event.relatedTarget;
+    document.getElementById('delete-id').value = button.dataset.id || '';
+    document.getElementById('delete-name').innerText = button.dataset.name || '';
+  });
+</script>

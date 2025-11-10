@@ -1,0 +1,271 @@
+<div class="container-fluid py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-file-earmark-text"></i> Contrats des Chirurgiens</h2>
+    <div>
+      <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newContractModal">
+        <i class="bi bi-plus-circle"></i> Nouveau Contrat
+      </button>
+      <a href="/payments" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Retour
+      </a>
+    </div>
+  </div>
+
+  <!-- Contracts Table -->
+  <div class="card">
+    <div class="card-body">
+      <% if (contracts.length === 0) { %>
+        <div class="alert alert-info text-center">
+          <i class="bi bi-info-circle"></i> Aucun contrat enregistré
+        </div>
+      <% } else { %>
+        <div class="table-responsive">
+          <table class="table table-hover">
+            <thead class="table-light">
+              <tr>
+                <th>Chirurgien</th>
+                <th>Méthode</th>
+                <th>Paramètres</th>
+                <th>Date Début</th>
+                <th>Date Fin</th>
+                <th>Statut</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% contracts.forEach(contract => { %>
+                <tr>
+                  <td>
+                    <strong>Dr. <%= contract.surgeon.firstName %> <%= contract.surgeon.lastName %></strong>
+                  </td>
+                  <td>
+                    <span class="badge bg-<%= contract.contractMethod === 1 ? 'primary' : 'success' %>">
+                      Méthode <%= contract.contractMethod %>
+                    </span>
+                  </td>
+                  <td>
+                    <% if (contract.contractMethod === 1) { %>
+                      <small>
+                        <% if (contract.method1Settings?.allocationRateOverride) { %>
+                          Allocation: <%= contract.method1Settings.allocationRateOverride %> DZD/h<br>
+                        <% } %>
+                        <% if (contract.method1Settings?.personnelRateOverride) { %>
+                          Personnel: <%= contract.method1Settings.personnelRateOverride %> DZD
+                        <% } %>
+                        <% if (!contract.method1Settings?.allocationRateOverride && !contract.method1Settings?.personnelRateOverride) { %>
+                          <em class="text-muted">Utilise la config par défaut</em>
+                        <% } %>
+                      </small>
+                    <% } else { %>
+                      <small>
+                        Chirurgien: <%= (contract.method2Settings?.surgeonRate * 100).toFixed(0) %>%<br>
+                        Clinique: <%= (contract.method2Settings?.clinicRate * 100).toFixed(0) %>%
+                      </small>
+                    <% } %>
+                  </td>
+                  <td><%= new Date(contract.startDate).toLocaleDateString('fr-FR') %></td>
+                  <td>
+                    <%= contract.endDate ? new Date(contract.endDate).toLocaleDateString('fr-FR') : '<em class="text-muted">En cours</em>' %>
+                  </td>
+                  <td>
+                    <span class="badge bg-<%= contract.isActive ? 'success' : 'secondary' %>">
+                      <%= contract.isActive ? 'Actif' : 'Inactif' %>
+                    </span>
+                  </td>
+                  <td>
+                    <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editContractModal<%= contract._id %>">
+                      <i class="bi bi-pencil"></i>
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteContract('<%= contract._id %>')">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </td>
+                </tr>
+
+                <!-- Edit Contract Modal -->
+                <div class="modal fade" id="editContractModal<%= contract._id %>" tabindex="-1">
+                  <div class="modal-dialog">
+                    <form method="POST" action="/payments/contracts/<%= contract._id %>/update" class="modal-content">
+                      <div class="modal-header">
+                        <h5 class="modal-title">Modifier le Contrat</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                      </div>
+                      <div class="modal-body">
+                        <input type="hidden" name="contractMethod" value="<%= contract.contractMethod %>">
+                        
+                        <div class="mb-3">
+                          <label class="form-label">Date de début</label>
+                          <input type="date" name="startDate" class="form-control" value="<%= new Date(contract.startDate).toISOString().split('T')[0] %>" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                          <label class="form-label">Date de fin</label>
+                          <input type="date" name="endDate" class="form-control" value="<%= contract.endDate ? new Date(contract.endDate).toISOString().split('T')[0] : '' %>">
+                          <small class="text-muted">Laisser vide pour un contrat en cours</small>
+                        </div>
+                        
+                        <% if (contract.contractMethod === 1) { %>
+                          <div class="mb-3">
+                            <label class="form-label">Taux d'allocation (optionnel)</label>
+                            <input type="number" name="method1AllocationRateOverride" class="form-control" step="0.01" value="<%= contract.method1Settings?.allocationRateOverride || '' %>">
+                          </div>
+                          <div class="mb-3">
+                            <label class="form-label">Taux personnel (optionnel)</label>
+                            <input type="number" name="method1PersonnelRateOverride" class="form-control" step="0.01" value="<%= contract.method1Settings?.personnelRateOverride || '' %>">
+                          </div>
+                        <% } else { %>
+                          <div class="mb-3">
+                            <label class="form-label">Taux chirurgien <span class="text-danger">*</span></label>
+                            <input type="number" name="method2SurgeonRate" class="form-control" step="0.01" min="0" max="1" value="<%= contract.method2Settings?.surgeonRate %>" required>
+                            <small class="text-muted">Ex: 0.70 pour 70%</small>
+                          </div>
+                          <div class="mb-3">
+                            <label class="form-label">Taux clinique <span class="text-danger">*</span></label>
+                            <input type="number" name="method2ClinicRate" class="form-control" step="0.01" min="0" max="1" value="<%= contract.method2Settings?.clinicRate %>" required>
+                            <small class="text-muted">Ex: 0.30 pour 30%</small>
+                          </div>
+                        <% } %>
+                        
+                        <div class="mb-3">
+                          <label class="form-label">Statut</label>
+                          <select name="isActive" class="form-select" required>
+                            <option value="true" <%= contract.isActive ? 'selected' : '' %>>Actif</option>
+                            <option value="false" <%= !contract.isActive ? 'selected' : '' %>>Inactif</option>
+                          </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                          <label class="form-label">Notes</label>
+                          <textarea name="notes" class="form-control" rows="3"><%= contract.notes || '' %></textarea>
+                        </div>
+                      </div>
+                      <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                        <button type="submit" class="btn btn-primary">Enregistrer</button>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<!-- New Contract Modal -->
+<div class="modal fade" id="newContractModal" tabindex="-1">
+  <div class="modal-dialog">
+    <form method="POST" action="/payments/contracts/create" class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Nouveau Contrat</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label">Chirurgien <span class="text-danger">*</span></label>
+          <select name="surgeon" class="form-select" required>
+            <option value="">Choisir un chirurgien...</option>
+            <% surgeons.forEach(s => { %>
+              <option value="<%= s._id %>">Dr. <%= s.firstName %> <%= s.lastName %></option>
+            <% }) %>
+          </select>
+        </div>
+        
+        <div class="mb-3">
+          <label class="form-label">Méthode de contrat <span class="text-danger">*</span></label>
+          <select name="contractMethod" id="contractMethodSelect" class="form-select" required>
+            <option value="">Choisir...</option>
+            <option value="1">Méthode 1 - Allocation Bloc Opératoire</option>
+            <option value="2">Méthode 2 - Pourcentage</option>
+          </select>
+        </div>
+        
+        <div id="method1Fields" style="display: none;">
+          <div class="alert alert-info">
+            <small>Laisser vide pour utiliser les valeurs de configuration par défaut</small>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Taux d'allocation personnalisé (optionnel)</label>
+            <input type="number" name="method1AllocationRateOverride" class="form-control" step="0.01">
+            <small class="text-muted">DZD par heure</small>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Taux personnel personnalisé (optionnel)</label>
+            <input type="number" name="method1PersonnelRateOverride" class="form-control" step="0.01">
+          </div>
+        </div>
+        
+        <div id="method2Fields" style="display: none;">
+          <div class="mb-3">
+            <label class="form-label">Taux chirurgien <span class="text-danger">*</span></label>
+            <input type="number" name="method2SurgeonRate" class="form-control" step="0.01" min="0" max="1">
+            <small class="text-muted">Ex: 0.70 pour 70%</small>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Taux clinique <span class="text-danger">*</span></label>
+            <input type="number" name="method2ClinicRate" class="form-control" step="0.01" min="0" max="1">
+            <small class="text-muted">Ex: 0.30 pour 30%. Doit être = 1 - taux chirurgien</small>
+          </div>
+        </div>
+        
+        <div class="mb-3">
+          <label class="form-label">Date de début</label>
+          <input type="date" name="startDate" class="form-control" value="<%= new Date().toISOString().split('T')[0] %>">
+        </div>
+        
+        <div class="mb-3">
+          <label class="form-label">Date de fin (optionnel)</label>
+          <input type="date" name="endDate" class="form-control">
+          <small class="text-muted">Laisser vide pour un contrat en cours</small>
+        </div>
+        
+        <div class="mb-3">
+          <label class="form-label">Notes</label>
+          <textarea name="notes" class="form-control" rows="3"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+        <button type="submit" class="btn btn-primary">Créer le Contrat</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // Show/hide method-specific fields
+  document.getElementById('contractMethodSelect')?.addEventListener('change', function() {
+    const method1Fields = document.getElementById('method1Fields');
+    const method2Fields = document.getElementById('method2Fields');
+    
+    if (this.value === '1') {
+      method1Fields.style.display = 'block';
+      method2Fields.style.display = 'none';
+    } else if (this.value === '2') {
+      method1Fields.style.display = 'none';
+      method2Fields.style.display = 'block';
+    } else {
+      method1Fields.style.display = 'none';
+      method2Fields.style.display = 'none';
+    }
+  });
+  
+  // Delete contract
+  function deleteContract(id) {
+    if (confirm('Êtes-vous sûr de vouloir supprimer ce contrat ?')) {
+      fetch(`/payments/contracts/${id}/delete`, {
+        method: 'DELETE'
+      })
+      .then(response => {
+        if (response.ok) {
+          location.reload();
+        } else {
+          alert('Erreur lors de la suppression');
+        }
+      });
+    }
+  }
+</script>

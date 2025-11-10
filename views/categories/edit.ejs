@@ -1,0 +1,55 @@
+<div class="modal fade" id="editCategoryModal" tabindex="-1" aria-labelledby="editCategoryModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content medical-modal">
+      <div class="modal-header medical-modal-header">
+        <h5 class="modal-title" id="editCategoryModalLabel">
+          <i class="bi bi-pencil-square me-2"></i>Modifier une catégorie
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <form id="editCategoryForm" action="/categories/edit" method="POST" novalidate>
+        <div class="modal-body">
+          <input type="hidden" id="edit-id" name="id">
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="edit-code" class="form-label fw-semibold">
+                <i class="bi bi-tag-fill me-1 text-primary"></i>Code
+              </label>
+              <input type="text" name="code" id="edit-code" class="form-control medical-input"
+                     placeholder="Entrez le code" required>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label for="edit-designation" class="form-label fw-semibold">
+                <i class="bi bi-type me-1 text-primary"></i>Désignation
+              </label>
+              <input type="text" name="designation" id="edit-designation" class="form-control medical-input"
+                     placeholder="Entrez la désignation" required>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="edit-description" class="form-label fw-semibold">
+              <i class="bi bi-file-text-fill me-1 text-primary"></i>Description
+            </label>
+            <textarea name="description" id="edit-description" class="form-control medical-input"
+                      placeholder="Entrez la description (optionnel)" rows="3"></textarea>
+          </div>
+
+          <div class="alert alert-danger d-none form-errors" role="alert"></div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+            <i class="bi bi-x-lg me-1"></i>Annuler
+          </button>
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check-lg me-1"></i>Mettre à jour
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

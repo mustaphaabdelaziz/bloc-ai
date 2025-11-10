@@ -1,0 +1,199 @@
+<div class="container fade-in-up">
+  <div class="page-header">
+    <h2><i class="bi bi-person-badge-fill"></i> Surgeons Management</h2>
+    <p class="mb-0">Manage surgical specialists and their contracts</p>
+  </div>
+
+  <button class="btn btn-medical-success mb-3" data-bs-toggle="modal" data-bs-target="#newSurgeonModal">
+    <i class="bi bi-plus-lg"></i> Add Surgeon
+  </button>
+
+  <table class="table medical-table">
+    <thead>
+      <tr>
+        <th>Code</th>
+        <th>Name</th>
+        <th>Specialty</th>
+        <th>Contract</th>
+        <th>Phone</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% surgeons.forEach(surgeon => { %>
+      <tr>
+        <td><%= surgeon.code %></td>
+        <td><%= surgeon.firstName %> <%= surgeon.lastName %></td>
+  <% const _specName = (surgeon.specialty && surgeon.specialty.name) || (surgeon.specialties && surgeon.specialties.length && surgeon.specialties[0].specialty && surgeon.specialties[0].specialty.name) || '' %>
+  <td><%= _specName %></td>
+        <td><span class="badge bg-info"><%= surgeon.contractType %></span></td>
+        <td><%= surgeon.phone %></td>
+        <td>
+          <!-- Edit Button -->
+          <button type="button" class="btn btn-medical-warning btn-sm"
+                  data-bs-toggle="modal"
+                  data-bs-target="#editSurgeonModal"
+                  data-id="<%= surgeon._id %>"
+                  data-code="<%= surgeon.code %>"
+                  data-firstname="<%= surgeon.firstName %>"
+                  data-lastname="<%= surgeon.lastName %>"
+                  data-specialty="<%= (surgeon.specialty && surgeon.specialty._id) || (surgeon.specialties && surgeon.specialties.length ? surgeon.specialties[0].specialty._id : '') %>"
+                  data-contract="<%= surgeon.contractType %>"
+                  data-phone="<%= surgeon.phone %>"
+                  data-email="<%= surgeon.email || '' %>"
+                  data-allocation="<%= surgeon.contractDetails ? surgeon.contractDetails.allocationRate : '' %>"
+                  data-percentage="<%= surgeon.contractDetails ? surgeon.contractDetails.percentageRate : '' %>"
+                  data-fixed="<%= surgeon.contractDetails ? surgeon.contractDetails.fixedSalary : '' %>"
+                  data-validfrom="<%= surgeon.contractDetails && surgeon.contractDetails.validFrom ? surgeon.contractDetails.validFrom.toISOString().substr(0,10) : '' %>"
+                  data-dateofbirth="<%= surgeon.dateOfBirth ? (new Date(surgeon.dateOfBirth)).toISOString().substr(0,10) : '' %>">
+            <i class="bi bi-pencil"></i> Edit
+          </button>
+          <!-- Delete Button -->
+          <button type="button" class="btn btn-medical-danger btn-sm ms-1"
+                  data-bs-toggle="modal"
+                  data-bs-target="#deleteSurgeonModal"
+                  data-id="<%= surgeon._id %>"
+                  data-name="<%= surgeon.firstName %> <%= surgeon.lastName %>">
+            <i class="bi bi-trash"></i> Delete
+          </button>
+        </td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+
+  <%- include('new', { specialties: specialties }) %>
+  <%- include('edit', { specialties: specialties }) %>
+  <%- include('delete') %>
+
+  <script>
+    var editModal = document.getElementById('editSurgeonModal');
+    editModal && editModal.addEventListener('show.bs.modal', function (event) {
+      var button = event.relatedTarget;
+      document.getElementById('edit-id').value = button.dataset.id || '';
+      document.getElementById('edit-code').value = button.dataset.code || '';
+      document.getElementById('edit-firstname').value = button.dataset.firstname || '';
+      document.getElementById('edit-lastname').value = button.dataset.lastname || '';
+      document.getElementById('edit-specialty').value = button.dataset.specialty || '';
+      document.getElementById('edit-contract').value = button.dataset.contract || '';
+  document.getElementById('edit-phone').value = button.dataset.phone || '';
+  document.getElementById('edit-email') && (document.getElementById('edit-email').value = button.dataset.email || '');
+  document.getElementById('edit-dob') && (document.getElementById('edit-dob').value = button.dataset.dateofbirth || '');
+      document.getElementById('edit-allocation') && (document.getElementById('edit-allocation').value = button.dataset.allocation || '');
+      document.getElementById('edit-percentage') && (document.getElementById('edit-percentage').value = button.dataset.percentage || '');
+      document.getElementById('edit-fixed') && (document.getElementById('edit-fixed').value = button.dataset.fixed || '');
+      document.getElementById('edit-validfrom') && (document.getElementById('edit-validfrom').value = button.dataset.validfrom || '');
+    });
+
+    var deleteModal = document.getElementById('deleteSurgeonModal');
+    deleteModal && deleteModal.addEventListener('show.bs.modal', function (event) {
+      var button = event.relatedTarget;
+      document.getElementById('delete-id').value = button.dataset.id || '';
+      document.getElementById('delete-name').innerText = button.dataset.name || '';
+    });
+  </script>
+
+  <script>
+    // Client-side: show/hide contract fields based on contractType and do basic validation
+    (function() {
+      function toggleContractFieldsForForm(form) {
+        if (!form) return;
+        var ctSelect = form.querySelector('select[name="contractType"]');
+        if (!ctSelect) return;
+        var ct = ctSelect.value;
+
+        var allocationEl = form.querySelector('[name="contractDetails[allocationRate]"]');
+        var percentageEl = form.querySelector('[name="contractDetails[percentageRate]"]');
+        var fixedEl = form.querySelector('[name="contractDetails[fixedSalary]"]');
+
+        var showAllocation = ct === 'allocation' || ct === 'hybrid';
+        var showPercentage = ct === 'percentage' || ct === 'hybrid';
+        var showFixed = ct === 'fixed' || ct === 'hybrid';
+
+        function setVisible(el, visible) {
+          if (!el) return;
+          var p = el.closest('.col-md-3') || el.parentElement;
+          if (!p) return;
+          p.style.display = visible ? '' : 'none';
+        }
+
+        setVisible(allocationEl, showAllocation);
+        setVisible(percentageEl, showPercentage);
+        setVisible(fixedEl, showFixed);
+      }
+
+      function showFormErrors(form, messages) {
+        var alert = form.querySelector('.form-errors');
+        if (!alert) return;
+        if (!messages || messages.length === 0) {
+          alert.classList.add('d-none');
+          alert.innerHTML = '';
+          return;
+        }
+        alert.classList.remove('d-none');
+        alert.innerHTML = '<ul class="mb-0">' + messages.map(m => '<li>' + m + '</li>').join('') + '</ul>';
+        // scroll modal to top
+        var modalBody = form.querySelector('.modal-body');
+        if (modalBody) modalBody.scrollTop = 0;
+      }
+
+      function validateForm(form) {
+        var msgs = [];
+        if (!form) return msgs;
+        var v = function(sel){ var el = form.querySelector(sel); return el ? el.value.trim() : ''; };
+
+        if (!v('[name="code"]')) msgs.push('Surgeon code is required');
+        if (!v('[name="firstName"]')) msgs.push('First name is required');
+        if (!v('[name="lastName"]')) msgs.push('Last name is required');
+        if (!v('[name="specialty"]')) msgs.push('Specialty is required');
+        var ct = v('[name="contractType"]');
+        if (!ct) msgs.push('Contract type is required');
+
+        var email = v('[name="email"]');
+        var emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!email || !emailRe.test(email)) msgs.push('Valid email is required');
+
+        if (!v('[name="dateOfBirth"]')) msgs.push('Date of birth is required');
+
+        // numeric checks depending on contract type
+        var alloc = v('[name="contractDetails[allocationRate]"]');
+        var perc = v('[name="contractDetails[percentageRate]"]');
+        var fixed = v('[name="contractDetails[fixedSalary]"]');
+        if (alloc) { var a = Number(alloc); if (isNaN(a) || a < 0) msgs.push('Allocation rate must be a non-negative number'); }
+        if (perc) { var p = Number(perc); if (isNaN(p) || p < 0 || p > 100) msgs.push('Percentage rate must be between 0 and 100'); }
+        if (fixed) { var f = Number(fixed); if (isNaN(f) || f < 0) msgs.push('Fixed salary must be a non-negative number'); }
+
+        return msgs;
+      }
+
+      // Wire up new form
+      var newForm = document.getElementById('newSurgeonForm');
+      if (newForm) {
+        var newCt = newForm.querySelector('select[name="contractType"]');
+        if (newCt) newCt.addEventListener('change', function(){ toggleContractFieldsForForm(newForm); });
+        // init
+        toggleContractFieldsForForm(newForm);
+        newForm.addEventListener('submit', function(e){
+          var msgs = validateForm(newForm);
+          if (msgs.length) { e.preventDefault(); showFormErrors(newForm, msgs); }
+        });
+      }
+
+      // Wire up edit form
+      var editForm = document.getElementById('editSurgeonForm');
+      if (editForm) {
+        var editCt = editForm.querySelector('select[name="contractType"]');
+        if (editCt) editCt.addEventListener('change', function(){ toggleContractFieldsForForm(editForm); });
+        // when modal shows we populate fields above; ensure toggling after population
+        var editModalEl = document.getElementById('editSurgeonModal');
+        if (editModalEl) editModalEl.addEventListener('shown.bs.modal', function(){ toggleContractFieldsForForm(editForm); });
+        editForm.addEventListener('submit', function(e){
+          var msgs = validateForm(editForm);
+          if (msgs.length) { e.preventDefault(); showFormErrors(editForm, msgs); }
+        });
+      }
+
+      // Also ensure toggles happen when edit modal is prepared (after we set values in show.bs.modal)
+      // The existing show.bs.modal listener already sets values; shown.bs.modal will run after.
+    })();
+  </script>

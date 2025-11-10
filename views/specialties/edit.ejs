@@ -1,0 +1,56 @@
+<div class="modal fade" id="editSpecialtyModal" tabindex="-1" aria-labelledby="editSpecialtyModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content medical-modal">
+      <div class="modal-header medical-modal-header">
+        <h5 class="modal-title" id="editSpecialtyModalLabel">
+          <i class="bi bi-pencil-square me-2"></i>Edit Specialty
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <form action="/specialties/edit" method="POST" novalidate>
+        <div class="modal-body">
+          <input type="hidden" id="edit-id" name="id">
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="edit-code" class="form-label fw-semibold">
+                <i class="bi bi-tag-fill me-1 text-primary"></i>Specialty Code
+              </label>
+              <input type="text" id="edit-code" name="code" class="form-control medical-input"
+                     placeholder="Enter specialty code" required>
+              <div class="form-text">Unique identifier for the specialty</div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label for="edit-name" class="form-label fw-semibold">
+                <i class="bi bi-stethoscope me-1 text-primary"></i>Specialty Name
+              </label>
+              <input type="text" id="edit-name" name="name" class="form-control medical-input"
+                     placeholder="Enter specialty name" required>
+              <div class="form-text">Full name of the medical specialty</div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="edit-description" class="form-label fw-semibold">
+              <i class="bi bi-file-earmark-text-fill me-1 text-primary"></i>Description
+            </label>
+            <textarea id="edit-description" name="description" class="form-control medical-input"
+                      rows="4" placeholder="Enter specialty description (optional)"></textarea>
+            <div class="form-text">Detailed description of the specialty and its focus areas</div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+            <i class="bi bi-x-lg me-1"></i>Cancel
+          </button>
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check-lg me-1"></i>Update Specialty
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

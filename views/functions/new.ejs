@@ -1,0 +1,70 @@
+<!-- views/functions/new.ejs - Add New Function Modal -->
+<div class="modal fade" id="addFunctionModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content medical-modal">
+      <div class="modal-header medical-modal-header">
+        <h5 class="modal-title"><i class="bi bi-plus-circle"></i> Add New Function</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="addFunctionForm" action="/functions" method="POST" class="medical-form">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="code" class="form-label">
+              Code <span class="text-muted">(Auto-generated)</span>
+            </label>
+            <input type="text" class="form-control medical-input" id="code" name="code" placeholder="Auto-generated on save" readonly>
+            <small class="form-text text-muted">Will be automatically generated when you create this function</small>
+          </div>
+          
+          <div class="mb-3">
+            <label for="name" class="form-label">
+              Name <span class="text-danger">*</span>
+            </label>
+            <input 
+              type="text" 
+              class="form-control medical-input" 
+              id="name" 
+              name="name" 
+              placeholder="e.g., Surgeon, Anesthesiologist, Nurse" 
+              required
+            >
+            <small class="form-text text-muted">Function name is required</small>
+          </div>
+          
+          <div class="mb-3">
+            <label for="description" class="form-label">Description</label>
+            <textarea 
+              class="form-control medical-input" 
+              id="description" 
+              name="description" 
+              rows="3" 
+              placeholder="Enter a brief description of this function..."
+            ></textarea>
+            <small class="form-text text-muted">Optional: Describe the responsibilities of this function</small>
+          </div>
+        </div>
+        
+        <div class="modal-footer">
+          <button type="button" class="btn btn-medical-secondary" data-bs-dismiss="modal">
+            <i class="bi bi-x-circle"></i> Cancel
+          </button>
+          <button type="submit" class="btn btn-medical-success">
+            <i class="bi bi-check-circle"></i> Add Function
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+  .input-group .btn-outline-secondary {
+    border-color: var(--medical-border-color, #ddd);
+    color: var(--medical-primary, #0056b3);
+  }
+
+  .input-group .btn-outline-secondary:hover {
+    background-color: var(--medical-primary, #0056b3);
+    color: white;
+  }
+</style>

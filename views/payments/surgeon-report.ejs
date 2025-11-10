@@ -1,0 +1,171 @@
+<div class="container-fluid py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-graph-up"></i> Rapport des Paiements par Chirurgien</h2>
+    <a href="/payments" class="btn btn-secondary">
+      <i class="bi bi-arrow-left"></i> Retour
+    </a>
+  </div>
+
+  <!-- Filters -->
+  <div class="card mb-4">
+    <div class="card-header bg-light">
+      <h5 class="mb-0"><i class="bi bi-calendar-range"></i> Filtrer par Période</h5>
+    </div>
+    <div class="card-body">
+      <form method="GET" action="/payments/reports/surgeons">
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Date de début</label>
+            <input type="date" name="startDate" class="form-control" value="<%= filters.startDate || '' %>">
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Date de fin</label>
+            <input type="date" name="endDate" class="form-control" value="<%= filters.endDate || '' %>">
+          </div>
+          <div class="col-md-4 mb-3 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary me-2">
+              <i class="bi bi-search"></i> Filtrer
+            </button>
+            <a href="/payments/reports/surgeons" class="btn btn-outline-secondary">
+              <i class="bi bi-x-circle"></i> Réinitialiser
+            </a>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="row mb-4">
+    <% 
+      let totalSurgeries = 0;
+      let totalSurgeonAmounts = 0;
+      let totalClinicAmounts = 0;
+      reportData.forEach(data => {
+        totalSurgeries += data.totalSurgeries;
+        totalSurgeonAmounts += data.totalSurgeonAmount;
+        totalClinicAmounts += data.totalClinicAmount;
+      });
+    %>
+    <div class="col-md-4">
+      <div class="card bg-primary text-white">
+        <div class="card-body">
+          <h5 class="card-title"><i class="bi bi-activity"></i> Total Interventions</h5>
+          <h2><%= totalSurgeries %></h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card bg-success text-white">
+        <div class="card-body">
+          <h5 class="card-title"><i class="bi bi-person-check"></i> Total Chirurgiens</h5>
+          <h2><%= formatDZCurrency(totalSurgeonAmounts) %></h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card bg-info text-white">
+        <div class="card-body">
+          <h5 class="card-title"><i class="bi bi-building"></i> Total Clinique</h5>
+          <h2><%= formatDZCurrency(totalClinicAmounts) %></h2>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Surgeon Report Table -->
+  <div class="card">
+    <div class="card-header bg-primary text-white">
+      <h5 class="mb-0"><i class="bi bi-table"></i> Détails par Chirurgien</h5>
+    </div>
+    <div class="card-body">
+      <% if (reportData.length === 0) { %>
+        <div class="alert alert-info text-center">
+          <i class="bi bi-info-circle"></i> Aucune donnée disponible pour la période sélectionnée
+        </div>
+      <% } else { %>
+        <div class="table-responsive">
+          <table class="table table-hover">
+            <thead class="table-light">
+              <tr>
+                <th>Chirurgien</th>
+                <th>Spécialités</th>
+                <th class="text-center">Interventions</th>
+                <th class="text-center">Payées</th>
+                <th class="text-center">En attente</th>
+                <th class="text-end">Montant Chirurgien</th>
+                <th class="text-end">Montant Clinique</th>
+                <th class="text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% reportData.forEach(data => { %>
+                <% if (data.totalSurgeries > 0) { %>
+                  <tr>
+                    <td>
+                      <strong><%= data.surgeon.name %></strong>
+                    </td>
+                    <td>
+                      <% if (data.surgeon.specialties && data.surgeon.specialties.length > 0) { %>
+                        <% data.surgeon.specialties.forEach(sp => { %>
+                          <span class="badge bg-secondary me-1"><%= sp.specialty?.name || 'N/A' %></span>
+                        <% }) %>
+                      <% } else { %>
+                        <span class="text-muted">—</span>
+                      <% } %>
+                    </td>
+                    <td class="text-center">
+                      <span class="badge bg-primary"><%= data.totalSurgeries %></span>
+                    </td>
+                    <td class="text-center">
+                      <span class="badge bg-success"><%= data.paidCount %></span>
+                    </td>
+                    <td class="text-center">
+                      <span class="badge bg-warning"><%= data.pendingCount %></span>
+                    </td>
+                    <td class="text-end">
+                      <strong><%= formatDZCurrency(data.totalSurgeonAmount) %></strong>
+                    </td>
+                    <td class="text-end">
+                      <strong><%= formatDZCurrency(data.totalClinicAmount) %></strong>
+                    </td>
+                    <td class="text-center">
+                      <a href="/payments?surgeon=<%= data.surgeon._id %>&startDate=<%= filters.startDate || '' %>&endDate=<%= filters.endDate || '' %>" 
+                         class="btn btn-sm btn-outline-primary" 
+                         title="Voir les paiements">
+                        <i class="bi bi-eye"></i>
+                      </a>
+                    </td>
+                  </tr>
+                <% } %>
+              <% }) %>
+            </tbody>
+            <tfoot class="table-light">
+              <tr>
+                <td colspan="2"><strong>TOTAL</strong></td>
+                <td class="text-center"><strong><%= totalSurgeries %></strong></td>
+                <td colspan="2"></td>
+                <td class="text-end"><strong><%= formatDZCurrency(totalSurgeonAmounts) %></strong></td>
+                <td class="text-end"><strong><%= formatDZCurrency(totalClinicAmounts) %></strong></td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      <% } %>
+    </div>
+  </div>
+
+  <!-- Export Options -->
+  <div class="mt-4 text-center">
+    <button class="btn btn-success" onclick="window.print()">
+      <i class="bi bi-printer"></i> Imprimer ce Rapport
+    </button>
+  </div>
+</div>
+
+<style>
+  @media print {
+    .btn, .card-header, .navbar, .sidebar { display: none !important; }
+  }
+</style>

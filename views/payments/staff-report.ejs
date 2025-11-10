@@ -1,0 +1,182 @@
+<div class="container-fluid py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-people-fill"></i> Rapport de Participation du Personnel</h2>
+    <a href="/payments" class="btn btn-secondary">
+      <i class="bi bi-arrow-left"></i> Retour
+    </a>
+  </div>
+
+  <!-- Filters -->
+  <div class="card mb-4">
+    <div class="card-header bg-light">
+      <h5 class="mb-0"><i class="bi bi-calendar-range"></i> Filtrer par Période</h5>
+    </div>
+    <div class="card-body">
+      <form method="GET" action="/payments/reports/staff">
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Date de début</label>
+            <input type="date" name="startDate" class="form-control" value="<%= filters.startDate || '' %>">
+          </div>
+          <div class="col-md-4 mb-3">
+            <label class="form-label">Date de fin</label>
+            <input type="date" name="endDate" class="form-control" value="<%= filters.endDate || '' %>">
+          </div>
+          <div class="col-md-4 mb-3 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary me-2">
+              <i class="bi bi-search"></i> Filtrer
+            </button>
+            <a href="/payments/reports/staff" class="btn btn-outline-secondary">
+              <i class="bi bi-x-circle"></i> Réinitialiser
+            </a>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="row mb-4">
+    <% 
+      let totalParticipations = 0;
+      let activeStaffCount = 0;
+      reportData.forEach(data => {
+        totalParticipations += data.totalSurgeries;
+        if (data.totalSurgeries > 0) activeStaffCount++;
+      });
+    %>
+    <div class="col-md-4">
+      <div class="card bg-info text-white">
+        <div class="card-body">
+          <h5 class="card-title"><i class="bi bi-people"></i> Personnel Actif</h5>
+          <h2><%= activeStaffCount %></h2>
+          <small>Membres ayant participé</small>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card bg-primary text-white">
+        <div class="card-body">
+          <h5 class="card-title"><i class="bi bi-activity"></i> Total Participations</h5>
+          <h2><%= totalParticipations %></h2>
+          <small>Interventions totales</small>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card bg-success text-white">
+        <div class="card-body">
+          <h5 class="card-title"><i class="bi bi-graph-up"></i> Moyenne par Membre</h5>
+          <h2><%= activeStaffCount > 0 ? (totalParticipations / activeStaffCount).toFixed(1) : 0 %></h2>
+          <small>Interventions par personne</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Staff Report Table -->
+  <div class="card">
+    <div class="card-header bg-primary text-white">
+      <h5 class="mb-0"><i class="bi bi-table"></i> Détails par Membre du Personnel</h5>
+    </div>
+    <div class="card-body">
+      <% if (reportData.length === 0) { %>
+        <div class="alert alert-info text-center">
+          <i class="bi bi-info-circle"></i> Aucune donnée disponible pour la période sélectionnée
+        </div>
+      <% } else { %>
+        <div class="table-responsive">
+          <table class="table table-hover" id="staffReportTable">
+            <thead class="table-light">
+              <tr>
+                <th>Membre du Personnel</th>
+                <th>Fonctions</th>
+                <th class="text-center">Nombre d'Interventions</th>
+                <th class="text-center">% du Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% reportData.forEach(data => { %>
+                <tr>
+                  <td>
+                    <strong><%= data.staff.name %></strong>
+                  </td>
+                  <td>
+                    <% if (data.staff.functions && data.staff.functions.length > 0) { %>
+                      <% data.staff.functions.forEach(func => { %>
+                        <span class="badge bg-secondary me-1"><%= func.designation || 'N/A' %></span>
+                      <% }) %>
+                    <% } else { %>
+                      <span class="text-muted">—</span>
+                    <% } %>
+                  </td>
+                  <td class="text-center">
+                    <span class="badge bg-<%= data.totalSurgeries > 10 ? 'success' : (data.totalSurgeries > 5 ? 'primary' : 'secondary') %> fs-6">
+                      <%= data.totalSurgeries %>
+                    </span>
+                  </td>
+                  <td class="text-center">
+                    <% const percentage = totalParticipations > 0 ? ((data.totalSurgeries / totalParticipations) * 100).toFixed(1) : 0 %>
+                    <%= percentage %>%
+                    <div class="progress mt-1" style="height: 8px;">
+                      <div class="progress-bar" role="progressbar" style="width: <%= percentage %>%" aria-valuenow="<%= percentage %>" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+            <tfoot class="table-light">
+              <tr>
+                <td colspan="2"><strong>TOTAL</strong></td>
+                <td class="text-center"><strong><%= totalParticipations %></strong></td>
+                <td class="text-center"><strong>100%</strong></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      <% } %>
+    </div>
+  </div>
+
+  <!-- Export Options -->
+  <div class="mt-4 text-center">
+    <button class="btn btn-success" onclick="window.print()">
+      <i class="bi bi-printer"></i> Imprimer ce Rapport
+    </button>
+  </div>
+</div>
+
+<style>
+  @media print {
+    .btn, .card-header, .navbar, .sidebar { display: none !important; }
+  }
+</style>
+
+<script>
+  // Optional: Add sorting functionality
+  document.addEventListener('DOMContentLoaded', function() {
+    const table = document.getElementById('staffReportTable');
+    if (table) {
+      const headers = table.querySelectorAll('th');
+      headers.forEach((header, index) => {
+        if (index === 2) { // Interventions column
+          header.style.cursor = 'pointer';
+          header.title = 'Cliquer pour trier';
+          
+          header.addEventListener('click', function() {
+            const tbody = table.querySelector('tbody');
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            
+            rows.sort((a, b) => {
+              const aVal = parseInt(a.cells[2].textContent.trim());
+              const bVal = parseInt(b.cells[2].textContent.trim());
+              return bVal - aVal; // Descending order
+            });
+            
+            rows.forEach(row => tbody.appendChild(row));
+          });
+        }
+      });
+    }
+  });
+</script>

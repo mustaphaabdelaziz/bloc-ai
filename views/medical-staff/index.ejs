@@ -1,0 +1,171 @@
+<div class="container fade-in-up">
+  <div class="page-header">
+    <h2><i class="bi bi-person-workspace"></i> Medical Staff Management</h2>
+    <p class="mb-0">Manage nurses, anesthesiologists, and operating room staff</p>
+  </div>
+
+  <button class="btn btn-medical-success mb-3" data-bs-toggle="modal" data-bs-target="#newStaffModal">
+    <i class="bi bi-plus-lg"></i> Add Staff Member
+  </button>
+
+  <table class="table medical-table">
+    <thead>
+      <tr>
+        <th>Employee ID</th>
+        <th>Name</th>
+        <th>Date of Birth</th>
+        <th>Gender</th>
+  <th>Experience (yrs)</th>
+        <th>Phone</th>
+        <th>Email</th>
+        <th>Functions</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% staff.forEach(member => { %>
+      <tr>
+        <td><%= member.employeeId %></td>
+        <td><%= member.firstName %> <%= member.lastName %></td>
+        <td><%= member.dateOfBirth ? member.dateOfBirth.toISOString().split('T')[0] : '' %></td>
+        <td><%= member.gender %></td>
+        <td>
+          <% if (member.professionalInfo && typeof member.professionalInfo.yearsOfExperience !== 'undefined') { %>
+            <%= member.professionalInfo.yearsOfExperience %>
+          <% } else { %>
+            <span class="text-muted">N/A</span>
+          <% } %>
+        </td>
+        <td><%= member.contactInfo.phones && member.contactInfo.phones.length > 0 ? member.contactInfo.phones[0] : '' %></td>
+        <td><%= member.contactInfo.email %></td>
+        <td>
+          <% if (member.functions && member.functions.length > 0) { %>
+            <% member.functions.forEach(func => { %>
+              <span class="badge bg-info"><%= func.name %></span>
+            <% }); %>
+          <% } else { %>
+            <span class="text-muted">None</span>
+          <% } %>
+        </td>
+        <td>
+          <button class="btn btn-medical-warning btn-sm"
+                  data-bs-toggle="modal" data-bs-target="#editStaffModal"
+                  data-id="<%= member._id %>"
+                  data-employeeid="<%= member.employeeId %>"
+                  data-firstname="<%= member.firstName %>"
+                  data-lastname="<%= member.lastName %>"
+                  data-dob="<%= member.dateOfBirth ? member.dateOfBirth.toISOString().split('T')[0] : '' %>"
+                  data-gender="<%= member.gender %>"
+                  data-experience="<%= member.professionalInfo?.yearsOfExperience || 0 %>"
+                  data-phones="<%= member.contactInfo.phones ? JSON.stringify(member.contactInfo.phones) : '[]' %>"
+                  data-email="<%= member.contactInfo.email || '' %>"
+                  data-functions="<%= member.functions && member.functions.length > 0 ? member.functions.map(f => f._id).join(',') : '' %>">
+            <i class="bi bi-pencil"></i>
+          </button>
+          <button class="btn btn-medical-danger btn-sm"
+                  data-bs-toggle="modal" data-bs-target="#deleteStaffModal"
+                  data-id="<%= member._id %>"
+                  data-name="<%= member.firstName %> <%= member.lastName %>">
+            <i class="bi bi-trash"></i>
+          </button>
+        </td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('new', { functions: functions }) %>
+<%- include('edit', { functions: functions }) %>
+<%- include('delete') %>
+
+<script>
+  var editModal = document.getElementById('editStaffModal');
+  editModal && editModal.addEventListener('show.bs.modal', function (event) {
+    var button = event.relatedTarget;
+    document.getElementById('edit-id').value = button.dataset.id || '';
+    document.getElementById('edit-employeeid').value = button.dataset.employeeid || '';
+    document.getElementById('edit-firstname').value = button.dataset.firstname || '';
+    document.getElementById('edit-lastname').value = button.dataset.lastname || '';
+    document.getElementById('edit-dob').value = button.dataset.dob || '';
+    document.getElementById('edit-gender').value = button.dataset.gender || '';
+    document.getElementById('edit-email').value = button.dataset.email || '';
+  // Role and specialization removed from staff model; set experience only
+    document.getElementById('edit-experience').value = button.dataset.experience || 0;
+    
+    // Handle phones dynamically
+    var phones = button.dataset.phones ? JSON.parse(button.dataset.phones) : [];
+    var phonesContainer = document.getElementById('edit-phones-container');
+    phonesContainer.innerHTML = '';
+    
+    phones.forEach((phone, index) => {
+      var phoneGroup = document.createElement('div');
+      phoneGroup.className = 'input-group mb-2';
+      phoneGroup.innerHTML = `
+        <input type="tel" name="phones[]" class="form-control medical-input edit-phone-input" value="${phone}" required>
+        <button class="btn btn-outline-danger" type="button" onclick="this.parentElement.remove()">
+          <i class="bi bi-trash"></i>
+        </button>
+      `;
+      phonesContainer.appendChild(phoneGroup);
+    });
+    
+    // Add at least one empty phone input if none exist
+    if (phones.length === 0) {
+      var phoneGroup = document.createElement('div');
+      phoneGroup.className = 'input-group mb-2';
+      phoneGroup.innerHTML = `
+        <input type="tel" name="phones[]" class="form-control medical-input edit-phone-input" placeholder="Enter phone number" required>
+        <button class="btn btn-outline-secondary" type="button" id="edit-add-phone-btn">
+          <i class="bi bi-plus-lg"></i>
+        </button>
+      `;
+      phonesContainer.appendChild(phoneGroup);
+    } else {
+      // Add button to last phone
+      var lastGroup = phonesContainer.lastChild;
+      var addBtn = document.createElement('button');
+      addBtn.className = 'btn btn-outline-secondary';
+      addBtn.type = 'button';
+      addBtn.id = 'edit-add-phone-btn';
+      addBtn.innerHTML = '<i class="bi bi-plus-lg"></i>';
+      lastGroup.appendChild(addBtn);
+    }
+    
+    // Attach add phone button listener
+    var addPhoneBtn = document.getElementById('edit-add-phone-btn');
+    if (addPhoneBtn) {
+      addPhoneBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        var phoneGroup = document.createElement('div');
+        phoneGroup.className = 'input-group mb-2';
+        phoneGroup.innerHTML = `
+          <input type="tel" name="phones[]" class="form-control medical-input edit-phone-input" placeholder="Enter phone number" required>
+          <button class="btn btn-outline-danger" type="button" onclick="this.parentElement.remove()">
+            <i class="bi bi-trash"></i>
+          </button>
+        `;
+        phonesContainer.appendChild(phoneGroup);
+      });
+    }
+    
+    // Handle functions - uncheck all first
+    var functionCheckboxes = document.querySelectorAll('[name="functions[]"][type="checkbox"]');
+    functionCheckboxes.forEach(checkbox => {
+      checkbox.checked = false;
+    });
+    
+    // Then check only the ones that belong to this staff
+    var functionIds = button.dataset.functions ? button.dataset.functions.split(',').filter(id => id) : [];
+    functionCheckboxes.forEach(checkbox => {
+      checkbox.checked = functionIds.includes(checkbox.value);
+    });
+  });
+
+  var deleteModal = document.getElementById('deleteStaffModal');
+  deleteModal && deleteModal.addEventListener('show.bs.modal', function (event) {
+    var button = event.relatedTarget;
+    document.getElementById('delete-id').value = button.dataset.id || '';
+    document.getElementById('delete-name').innerText = button.dataset.name || '';
+  });
+</script>

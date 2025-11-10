@@ -1,0 +1,166 @@
+<div class="container-fluid fade-in-up">
+  <div class="page-header">
+    <h2><i class="bi bi-clipboard2-pulse-fill"></i> Surgery Management</h2>
+    <p class="mb-0">Schedule, track, and manage surgical procedures</p>
+  </div>
+
+  <div class="row mb-3">
+    <div class="col-md-12">
+      <button class="btn btn-medical-success" data-bs-toggle="modal" data-bs-target="#newSurgeryModal">
+        <i class="bi bi-plus-lg"></i> Schedule Surgery
+      </button>
+      <button class="btn btn-outline-primary ms-2">
+        <i class="bi bi-calendar3"></i> Calendar View
+      </button>
+      <button class="btn btn-outline-secondary ms-2">
+        <i class="bi bi-filter"></i> Filter
+      </button>
+    </div>
+  </div>
+
+  <div class="row mb-3">
+    <div class="col-md-3">
+      <div class="stat-card stat-card-purple">
+        <i class="bi bi-calendar-check"></i>
+        <h3><%= surgeries.filter(s => s.status === 'scheduled').length %></h3>
+        <p>Scheduled</p>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="stat-card stat-card-green">
+        <i class="bi bi-clock-history"></i>
+        <h3><%= surgeries.filter(s => s.status === 'in-progress').length %></h3>
+        <p>In Progress</p>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="stat-card stat-card-orange">
+        <i class="bi bi-check-circle"></i>
+        <h3><%= surgeries.filter(s => s.status === 'completed').length %></h3>
+        <p>Completed</p>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="stat-card stat-card-pink">
+        <i class="bi bi-lock-fill"></i>
+        <h3><%= surgeries.filter(s => s.locked).length %></h3>
+        <p>Locked</p>
+      </div>
+    </div>
+  </div>
+
+  <table class="table medical-table">
+    <thead>
+      <tr>
+        <th>Case #</th>
+        <th>Patient</th>
+        <th>Surgeon</th>
+        <th>Procedure</th>
+        <th>OR</th>
+        <th>Date & Time</th>
+        <th>Status</th>
+        <th>Lock</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% surgeries.forEach(surgery => { %>
+      <tr>
+        <td><strong><%= surgery.caseNumber %></strong></td>
+        <td><%= surgery.patient ? surgery.patient.firstName + ' ' + surgery.patient.lastName : 'N/A' %></td>
+        <td><%= surgery.surgicalTeam?.primarySurgeon ? 'Dr. ' + surgery.surgicalTeam.primarySurgeon.firstName + ' ' + surgery.surgicalTeam.primarySurgeon.lastName : 'N/A' %></td>
+        <td><%= surgery.preOperative?.plannedProcedure?.designation || 'N/A' %></td>
+        <td><%= surgery.operatingRoom?.room?.roomNumber || 'N/A' %></td>
+        <td><%= surgery.operatingRoom?.scheduledDate ? new Date(surgery.operatingRoom.scheduledDate).toLocaleDateString() : 'N/A' %><br>
+            <small><%= surgery.operatingRoom?.scheduledStartTime ? new Date(surgery.operatingRoom.scheduledStartTime).toLocaleTimeString() : '' %></small>
+        </td>
+        <td>
+          <% if (surgery.status === 'scheduled') { %>
+            <span class="badge bg-primary">Scheduled</span>
+          <% } else if (surgery.status === 'pre-op') { %>
+            <span class="badge bg-info">Pre-Op</span>
+          <% } else if (surgery.status === 'in-progress') { %>
+            <span class="badge bg-warning">In Progress</span>
+          <% } else if (surgery.status === 'post-op') { %>
+            <span class="badge bg-success">Post-Op</span>
+          <% } else if (surgery.status === 'completed') { %>
+            <span class="badge bg-success">Completed</span>
+          <% } else if (surgery.status === 'cancelled') { %>
+            <span class="badge bg-danger">Cancelled</span>
+          <% } else { %>
+            <span class="badge bg-secondary"><%= surgery.status %></span>
+          <% } %>
+          <% if (surgery.preOperative?.urgency === 'emergency') { %>
+            <span class="badge bg-danger ms-1">EMERGENCY</span>
+          <% } %>
+        </td>
+        <td>
+          <% if (surgery.locked) { %>
+            <i class="bi bi-lock-fill text-danger" title="Locked"></i>
+          <% } else { %>
+            <i class="bi bi-unlock text-success" title="Unlocked"></i>
+          <% } %>
+        </td>
+        <td>
+          <a href="/surgeries/<%= surgery._id %>" class="btn btn-sm btn-info" title="View Details">
+            <i class="bi bi-eye"></i>
+          </a>
+          <button class="btn btn-sm btn-medical-warning" 
+                  data-bs-toggle="modal" 
+                  data-bs-target="#updateStatusModal"
+                  data-id="<%= surgery._id %>"
+                  data-status="<%= surgery.status %>"
+                  <%= surgery.locked ? 'disabled' : '' %>>
+            <i class="bi bi-pencil"></i>
+          </button>
+          <% if (!surgery.locked) { %>
+            <form action="/surgeries/lock" method="POST" style="display:inline;">
+              <input type="hidden" name="id" value="<%= surgery._id %>">
+              <button type="submit" class="btn btn-sm btn-warning" title="Lock Surgery">
+                <i class="bi bi-lock"></i>
+              </button>
+            </form>
+          <% } else { %>
+            <% if (currentUser.role === 'admin') { %>
+              <form action="/surgeries/unlock" method="POST" style="display:inline;">
+                <input type="hidden" name="id" value="<%= surgery._id %>">
+                <button type="submit" class="btn btn-sm btn-success" title="Unlock Surgery">
+                  <i class="bi bi-unlock"></i>
+                </button>
+              </form>
+            <% } %>
+          <% } %>
+          <button class="btn btn-sm btn-medical-danger"
+                  data-bs-toggle="modal"
+                  data-bs-target="#deleteSurgeryModal"
+                  data-id="<%= surgery._id %>"
+                  data-case="<%= surgery.caseNumber %>"
+                  <%= surgery.locked ? 'disabled' : '' %>>
+            <i class="bi bi-trash"></i>
+          </button>
+        </td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('new', { patients, surgeons, staff, materials, prestations, rooms, specialties }) %>
+<%- include('update-status') %>
+<%- include('delete') %>
+
+<script>
+  var updateModal = document.getElementById('updateStatusModal');
+  updateModal && updateModal.addEventListener('show.bs.modal', function (event) {
+    var button = event.relatedTarget;
+    document.getElementById('update-id').value = button.dataset.id || '';
+    document.getElementById('update-status').value = button.dataset.status || '';
+  });
+
+  var deleteModal = document.getElementById('deleteSurgeryModal');
+  deleteModal && deleteModal.addEventListener('show.bs.modal', function (event) {
+    var button = event.relatedTarget;
+    document.getElementById('delete-id').value = button.dataset.id || '';
+    document.getElementById('delete-case').innerText = button.dataset.case || '';
+  });
+</script>

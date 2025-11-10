@@ -1,0 +1,965 @@
+/* Medical Theme Variables */
+:root {
+  --medical-primary: #007bff;
+  --medical-secondary: #28a745;
+  --medical-success: #11998e;
+  --medical-danger: #dc3545;
+  --medical-warning: #ffc107;
+  --medical-info: #17a2b8;
+  --card-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
+  --card-hover-shadow: 0 8px 15px rgba(0, 0, 0, 0.12);
+  --medical-gradient: linear-gradient(135deg, #007bff 0%, #28a745 100%);
+  --medical-light-bg: #e3f2fd;
+}
+
+body {
+  background: linear-gradient(to bottom, #e3f2fd 0%, #ffffff 100%);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  min-height: 100vh;
+  color: #333;
+}
+
+/* Custom Medical Navbar */
+.medical-navbar {
+  background: linear-gradient(135deg, #007bff 0%, #28a745 100%);
+  box-shadow: 0 4px 15px rgba(0, 123, 255, 0.2);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  position: relative;
+  z-index: 1030;
+}
+
+.medical-navbar::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="2" fill="rgba(255,255,255,0.1)"/><circle cx="80" cy="80" r="2" fill="rgba(255,255,255,0.1)"/><circle cx="50" cy="50" r="1" fill="rgba(255,255,255,0.05)"/></svg>');
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.medical-navbar .navbar-brand {
+  color: white;
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  position: relative;
+  z-index: 2;
+  padding: 0;
+}
+
+.medical-navbar .brand-icon {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.medical-navbar .navbar-brand:hover .brand-icon {
+  background: rgba(255, 255, 255, 0.3);
+  transform: scale(1.1);
+}
+
+.medical-navbar .brand-icon i {
+  color: #ffeb3b;
+  filter: drop-shadow(0 0 5px rgba(255, 235, 59, 0.5));
+  font-size: 1.2rem;
+}
+
+.medical-navbar .brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.medical-navbar .brand-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.medical-navbar .brand-subtitle {
+  font-size: 0.7rem;
+  opacity: 0.9;
+  font-weight: 400;
+  letter-spacing: 0.5px;
+}
+
+.medical-navbar .nav-link {
+  color: rgba(255, 255, 255, 0.95);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: 8px;
+  margin: 0 3px;
+  padding: 10px 16px;
+  position: relative;
+  z-index: 2;
+  font-weight: 500;
+}
+
+.medical-navbar .nav-link:hover {
+  background: rgba(255, 255, 255, 0.25);
+  color: white;
+  transform: translateY(-3px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.medical-navbar .nav-link.active {
+  background: rgba(255, 255, 255, 0.35);
+  color: white;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.medical-navbar .navbar-text {
+  color: white;
+  position: relative;
+  z-index: 2;
+}
+
+.medical-navbar .dropdown-toggle {
+  color: white;
+  position: relative;
+  z-index: 2;
+}
+
+.medical-navbar .dropdown-menu {
+  border-radius: 12px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  border: none;
+  background: white;
+  margin-top: 8px;
+  position: relative;
+  z-index: 3;
+}
+
+.medical-navbar .dropdown-item {
+  padding: 12px 20px;
+  transition: all 0.2s ease;
+  border-radius: 6px;
+  margin: 2px 4px;
+}
+
+.medical-navbar .dropdown-item:hover {
+  background: linear-gradient(135deg, #007bff 0%, #28a745 100%);
+  color: white;
+  transform: translateX(5px);
+}
+
+.medical-navbar .dropdown-item.text-danger:hover {
+  background: #dc3545;
+  color: white;
+}
+
+.medical-navbar .navbar-text {
+  color: white;
+}
+
+.medical-navbar .dropdown-toggle {
+  color: white;
+}
+
+.medical-navbar .dropdown {
+  position: relative;
+}
+
+.medical-navbar .dropdown-item {
+  padding: 12px 20px;
+  transition: all 0.2s ease;
+  border-radius: 6px;
+  margin: 2px 4px;
+}
+
+.medical-navbar .dropdown-item:hover {
+  background: var(--medical-gradient);
+  color: white;
+  transform: translateX(5px);
+}
+
+.medical-navbar .dropdown-item.active {
+  background: var(--medical-gradient);
+  color: white;
+}
+
+/* Page Header */
+.page-header {
+  background: var(--medical-gradient);
+  color: white;
+  padding: 40px 30px;
+  border-radius: 20px;
+  margin-bottom: 30px;
+  box-shadow: 0 8px 25px rgba(0, 123, 255, 0.15);
+  position: relative;
+  overflow: hidden;
+}
+
+.page-header::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="80" cy="80" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="50" cy="50" r="0.5" fill="rgba(255,255,255,0.05)"/></svg>');
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.page-header h2 {
+  margin: 0;
+  font-weight: 700;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  position: relative;
+  z-index: 1;
+}
+
+.page-header p {
+  margin: 10px 0 0 0;
+  opacity: 0.9;
+  font-size: 1.1rem;
+  position: relative;
+  z-index: 1;
+}
+
+/* Medical Typography */
+.medical-title {
+  color: white !important;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.medical-subtitle {
+  color: white !important;
+  opacity: 0.9;
+  font-size: 1.1rem;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+/* Medical Cards */
+.medical-card {
+  border: none;
+  border-radius: 20px;
+  box-shadow: var(--card-shadow);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+  background: white;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.medical-card:hover {
+  box-shadow: var(--card-hover-shadow);
+  transform: translateY(-8px) scale(1.02);
+}
+
+.medical-card-header {
+  background: var(--medical-gradient);
+  color: white;
+  font-weight: 600;
+  padding: 20px 25px;
+  border: none;
+  position: relative;
+  overflow: hidden;
+}
+
+.medical-card-header::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 200%;
+  height: 200%;
+  background: rgba(255, 255, 255, 0.1);
+  transform: rotate(45deg);
+  transition: all 0.5s ease;
+}
+
+.medical-card:hover .medical-card-header::before {
+  top: -100%;
+  right: -100%;
+}
+
+.medical-card-body {
+  padding: 25px;
+}
+
+.medical-card-footer {
+  background: var(--medical-light-bg);
+  border-top: 1px solid rgba(0, 123, 255, 0.1);
+  padding: 15px 25px;
+}
+
+/* Medical Table */
+.medical-table {
+  background: white;
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: var(--card-shadow);
+  border: 1px solid rgba(0, 123, 255, 0.1);
+}
+
+.medical-table thead {
+  background: var(--medical-gradient);
+  color: white;
+}
+
+.medical-table thead th {
+  border: none;
+  padding: 18px 15px;
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  letter-spacing: 0.5px;
+  position: relative;
+}
+
+.medical-table thead th::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 30px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 1px;
+}
+
+.medical-table tbody tr {
+  transition: all 0.3s ease;
+  border-bottom: 1px solid rgba(0, 123, 255, 0.05);
+}
+
+.medical-table tbody tr:hover {
+  background: linear-gradient(135deg, rgba(0, 123, 255, 0.05) 0%, rgba(40, 167, 69, 0.05) 100%);
+  transform: scale(1.01);
+  box-shadow: 0 2px 8px rgba(0, 123, 255, 0.1);
+}
+
+.medical-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.medical-table tbody td {
+  vertical-align: middle;
+  padding: 18px 15px;
+  color: #555;
+}
+
+/* Medical Buttons */
+.btn-medical-primary {
+  background: var(--medical-gradient);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 24px;
+  font-weight: 600;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-medical-primary::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left 0.5s;
+}
+
+.btn-medical-primary:hover::before {
+  left: 100%;
+}
+
+.btn-medical-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(0, 123, 255, 0.4);
+  color: white;
+}
+
+.btn-medical-success {
+  background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 24px;
+  font-weight: 600;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 12px rgba(17, 153, 142, 0.3);
+}
+
+.btn-medical-success:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(17, 153, 142, 0.4);
+  color: white;
+}
+
+.btn-medical-warning {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 20px;
+  font-weight: 600;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 12px rgba(240, 147, 251, 0.3);
+}
+
+.btn-medical-warning:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(240, 147, 251, 0.4);
+  color: white;
+}
+
+.btn-medical-danger {
+  background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 20px;
+  font-weight: 600;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 12px rgba(250, 112, 154, 0.3);
+}
+
+.btn-medical-danger:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(250, 112, 154, 0.4);
+  color: white;
+}
+
+/* Medical Modal */
+.medical-modal .modal-content {
+  border: none;
+  border-radius: 20px;
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(10px);
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.medical-modal .modal-header {
+  background: var(--medical-gradient);
+  color: white;
+  border-radius: 20px 20px 0 0;
+  padding: 25px 30px;
+  border: none;
+  position: relative;
+  overflow: hidden;
+}
+
+.medical-modal .modal-header::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 200%;
+  height: 200%;
+  background: rgba(255, 255, 255, 0.1);
+  transform: rotate(45deg);
+  transition: all 0.5s ease;
+}
+
+.medical-modal .modal-body {
+  padding: 30px;
+  background: white;
+}
+
+.medical-modal .modal-footer {
+  border-top: 1px solid rgba(0, 123, 255, 0.1);
+  padding: 25px 30px;
+  background: var(--medical-light-bg);
+  border-radius: 0 0 20px 20px;
+}
+
+.medical-modal-header {
+  background: var(--medical-gradient);
+  color: white;
+  border-radius: 20px 20px 0 0;
+  padding: 25px 30px;
+  border: none;
+  position: relative;
+  overflow: hidden;
+}
+
+.medical-modal-header::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 200%;
+  height: 200%;
+  background: rgba(255, 255, 255, 0.1);
+  transform: rotate(45deg);
+  transition: all 0.5s ease;
+}
+
+/* Medical Form Controls */
+.medical-input, .medical-select, .medical-textarea {
+  border-radius: 12px;
+  border: 2px solid rgba(0, 123, 255, 0.2);
+  padding: 14px 16px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(5px);
+  font-size: 1rem;
+  color: #333;
+}
+
+.medical-input:focus, .medical-select:focus, .medical-textarea:focus {
+  border-color: var(--medical-primary);
+  box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+  outline: none;
+  background: white;
+  transform: translateY(-2px);
+}
+
+.medical-input::placeholder, .medical-textarea::placeholder {
+  color: #999;
+  opacity: 0.7;
+}
+
+.medical-label {
+  font-weight: 600;
+  color: #555;
+  margin-bottom: 8px;
+  display: block;
+  font-size: 0.95rem;
+}
+
+.medical-form-group {
+  margin-bottom: 20px;
+}
+
+/* Medical Stats Card */
+.stat-card {
+  border-radius: 20px;
+  padding: 30px;
+  color: white;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  backdrop-filter: blur(10px);
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 200%;
+  height: 200%;
+  background: rgba(255, 255, 255, 0.1);
+  transform: rotate(45deg);
+  transition: all 0.6s ease;
+}
+
+.stat-card:hover::before {
+  top: -100%;
+  right: -100%;
+}
+
+.stat-card:hover {
+  transform: translateY(-12px) scale(1.03);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+}
+
+.stat-card i {
+  font-size: 3.5rem;
+  opacity: 0.3;
+  position: absolute;
+  right: 25px;
+  top: 25px;
+  transition: all 0.3s ease;
+}
+
+.stat-card:hover i {
+  opacity: 0.5;
+  transform: scale(1.1);
+}
+
+.stat-card h3 {
+  font-size: 2.8rem;
+  font-weight: 700;
+  margin: 0;
+  position: relative;
+  z-index: 1;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.stat-card p {
+  margin: 5px 0 0 0;
+  opacity: 0.9;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-size: 0.9rem;
+  position: relative;
+  z-index: 1;
+  font-weight: 600;
+}
+
+.stat-card-blue {
+  background: var(--medical-gradient);
+}
+
+.stat-card-green {
+  background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+}
+
+.stat-card-purple {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.stat-card-pink {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+.stat-card-orange {
+  background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+}
+
+/* Medical Badge */
+.medical-badge {
+  padding: 10px 16px;
+  border-radius: 25px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.medical-badge:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Medical Alert */
+.medical-alert {
+  border: none;
+  border-radius: 15px;
+  box-shadow: var(--card-shadow);
+  padding: 20px 25px;
+  backdrop-filter: blur(5px);
+  border-left: 4px solid;
+  position: relative;
+  overflow: hidden;
+}
+
+.medical-alert::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: currentColor;
+  opacity: 0.3;
+}
+
+.medical-alert-primary {
+  background: rgba(0, 123, 255, 0.1);
+  color: #0056b3;
+  border-left-color: #007bff;
+}
+
+.medical-alert-success {
+  background: rgba(40, 167, 69, 0.1);
+  color: #155724;
+  border-left-color: #28a745;
+}
+
+.medical-alert-warning {
+  background: rgba(255, 193, 7, 0.1);
+  color: #856404;
+  border-left-color: #ffc107;
+}
+
+.medical-alert-danger {
+  background: rgba(220, 53, 69, 0.1);
+  color: #721c24;
+  border-left-color: #dc3545;
+}
+
+/* Animation */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.fade-in-up {
+  animation: fadeInUp 0.8s ease-out;
+}
+
+.slide-in-left {
+  animation: slideInLeft 0.8s ease-out;
+}
+
+.slide-in-right {
+  animation: slideInRight 0.8s ease-out;
+}
+
+/* Loading Animation */
+@keyframes pulse {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.loading {
+  animation: pulse 1.5s infinite;
+}
+
+/* Medical Loading Spinner */
+.medical-spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid rgba(0, 123, 255, 0.3);
+  border-left: 4px solid #007bff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .medical-navbar .navbar-brand {
+    font-size: 1.2rem;
+  }
+
+  .medical-navbar .brand-title {
+    font-size: 1.2rem;
+  }
+
+  .medical-navbar .brand-subtitle {
+    font-size: 0.6rem;
+  }
+
+  .stat-card {
+    margin-bottom: 20px;
+    padding: 20px;
+  }
+
+  .stat-card h3 {
+    font-size: 2.2rem;
+  }
+
+  .stat-card i {
+    font-size: 2.5rem;
+    right: 15px;
+    top: 15px;
+  }
+
+  .medical-table {
+    font-size: 0.8rem;
+  }
+
+  .medical-card-body {
+    padding: 20px;
+  }
+
+  .page-header {
+    padding: 30px 20px;
+  }
+
+  .medical-modal .modal-body {
+    padding: 20px;
+  }
+
+  .medical-modal .modal-header {
+    padding: 20px;
+  }
+
+  .medical-modal .modal-footer {
+    padding: 20px;
+  }
+
+  .btn-medical-primary,
+  .btn-medical-success,
+  .btn-medical-warning,
+  .btn-medical-danger {
+    padding: 10px 18px;
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 576px) {
+  .medical-navbar .nav-link {
+    padding: 8px 12px;
+    font-size: 0.9rem;
+  }
+
+  .page-header h2 {
+    font-size: 1.5rem;
+  }
+
+  .stat-card h3 {
+    font-size: 1.8rem;
+  }
+
+  .medical-card-header {
+    padding: 15px 20px;
+  }
+}
+
+/* Smooth Scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Professional Designer Logout Button */
+.medical-navbar .logout-btn {
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+  color: #007bff !important;
+  border: 2px solid #007bff;
+  border-radius: 50px;
+  padding: 12px 24px;
+  margin-left: 18px;
+  font-weight: 600;
+  font-size: 0.875rem;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  box-shadow: 0 4px 15px rgba(0, 123, 255, 0.15);
+  position: relative;
+  overflow: hidden;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  backdrop-filter: blur(10px);
+}
+
+.medical-navbar .logout-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(0, 123, 255, 0.08), transparent);
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.medical-navbar .logout-btn:hover {
+  background: var(--medical-gradient);
+  color: white !important;
+  border-color: #007bff;
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 12px 35px rgba(0, 123, 255, 0.3);
+}
+
+.medical-navbar .logout-btn:hover::before {
+  left: 100%;
+}
+
+.medical-navbar .logout-btn:active {
+  transform: translateY(-1px) scale(1.01);
+  box-shadow: 0 8px 25px rgba(0, 123, 255, 0.25);
+  transition: all 0.1s ease;
+}
+
+.medical-navbar .logout-btn i {
+  font-size: 1rem;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.medical-navbar .logout-btn:hover i {
+  transform: rotate(15deg) scale(1.1);
+}
+
+.medical-navbar .logout-btn span {
+  position: relative;
+  z-index: 2;
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.medical-navbar .logout-btn:hover span {
+  transform: translateX(2px);
+}
+
+.medical-navbar .logout-btn::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  background: radial-gradient(circle, rgba(0, 123, 255, 0.1) 0%, transparent 70%);
+  transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
+
+.medical-navbar .logout-btn:hover::after {
+  width: 120%;
+  height: 120%;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--medical-light-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--medical-gradient);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, #0056b3 0%, #1e7e34 100%);
+}

@@ -1,0 +1,32 @@
+<div class="modal fade medical-modal" id="deleteStaffModal" tabindex="-1" aria-labelledby="deleteStaffModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <form action="/medicalstaff/delete" method="POST" class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="deleteStaffModalLabel"><i class="bi bi-trash"></i> Delete Medical Staff</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="text-center mb-3">
+          <i class="bi bi-exclamation-triangle-fill text-warning" style="font-size: 3rem;"></i>
+        </div>
+        <input type="hidden" id="delete-id" name="id">
+        <p class="text-center mb-3">
+          Are you sure you want to delete <strong><span id="delete-name"></span></strong>?
+        </p>
+        <div class="alert alert-danger" role="alert">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+          <strong>Warning:</strong> This action cannot be undone. All staff records and associated data will be permanently deleted.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          <i class="bi bi-x-circle"></i> Cancel
+        </button>
+        <button type="submit" class="btn btn-medical-danger" id="delete-staff-submit-btn">
+          <span class="spinner-border spinner-border-sm d-none" role="status"></span>
+          <i class="bi bi-trash"></i> Delete Staff
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

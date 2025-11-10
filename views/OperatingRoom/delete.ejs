@@ -1,0 +1,19 @@
+<div class="modal fade medical-modal" id="deleteRoomModal" tabindex="-1">
+  <div class="modal-dialog">
+    <form action="/rooms/delete" method="POST" class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-trash"></i> Delete Operating Room</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="delete-id" name="id">
+        <p>Are you sure you want to delete <strong><span id="delete-name"></span></strong>?</p>
+        <p class="text-danger"><i class="bi bi-exclamation-triangle"></i> This will affect scheduled surgeries and room availability!</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-medical-danger">Delete</button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,181 @@
+<div class="container-fluid mt-5">
+  <div class="row mb-4">
+    <div class="col-12">
+      <h1 class="h3 mb-2">
+        <i class="fas fa-users me-2"></i>Medical Staff Participation Report
+      </h1>
+      <a href="/reports" class="btn btn-sm btn-secondary">
+        <i class="fas fa-arrow-left me-1"></i>Back to Reports
+      </a>
+    </div>
+  </div>
+
+  <!-- Filter Section -->
+  <div class="card mb-4 shadow">
+    <div class="card-header bg-light">
+      <h6 class="m-0 font-weight-bold">
+        <i class="fas fa-filter me-2"></i>Filters
+      </h6>
+    </div>
+    <div class="card-body">
+      <form method="GET" action="/reports/medical-staff-participation" class="row">
+        <div class="col-md-2">
+          <label class="form-label">Start Date</label>
+          <input type="date" name="startDate" class="form-control form-control-sm" 
+            value="<%= filters.startDate || '' %>">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">End Date</label>
+          <input type="date" name="endDate" class="form-control form-control-sm" 
+            value="<%= filters.endDate || '' %>">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Staff Member</label>
+          <select name="staffId" class="form-select form-select-sm">
+            <option value="">-- All Staff --</option>
+            <% staff.forEach(member => { %>
+              <option value="<%= member._id %>" 
+                <%= filters.staffId === member._id.toString() ? 'selected' : '' %>>
+                <%= member.employeeId %> - <%= member.firstName %> <%= member.lastName %>
+              </option>
+            <% }); %>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">&nbsp;</label>
+          <button type="submit" class="btn btn-primary btn-sm w-100">
+            <i class="fas fa-sync me-1"></i>Apply
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Summary Stats -->
+  <div class="row mb-4">
+    <div class="col-md-4">
+      <div class="card border-left-primary shadow h-100">
+        <div class="card-body">
+          <div class="text-primary font-weight-bold text-uppercase mb-1">Staff Members</div>
+          <div class="h3 mb-0"><%= participation.length %></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card border-left-success shadow h-100">
+        <div class="card-body">
+          <div class="text-success font-weight-bold text-uppercase mb-1">Total Participations</div>
+          <div class="h3 mb-0"><%= participation.reduce((sum, s) => sum + s.surgeryCount, 0) %></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card border-left-info shadow h-100">
+        <div class="card-body">
+          <div class="text-info font-weight-bold text-uppercase mb-1">Avg. per Staff</div>
+          <div class="h3 mb-0">
+            <%= participation.length > 0 ? (participation.reduce((sum, s) => sum + s.surgeryCount, 0) / participation.length).toFixed(1) : '0' %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results Table -->
+  <div class="card shadow">
+    <div class="card-header bg-light">
+      <h6 class="m-0 font-weight-bold">
+        <i class="fas fa-table me-2"></i>Staff Participation Details
+      </h6>
+    </div>
+    <div class="card-body">
+      <% if (participation.length > 0) { %>
+        <div class="table-responsive">
+          <table class="table table-hover table-sm">
+            <thead class="table-light">
+              <tr>
+                <th>Employee ID</th>
+                <th>Staff Name</th>
+                <th>Roles</th>
+                <th class="text-center">Surgery Count</th>
+                <th class="text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% participation.forEach(member => { %>
+                <tr>
+                  <td>
+                    <span class="badge bg-primary"><%= member.employeeId %></span>
+                  </td>
+                  <td><strong><%= member.staffName %></strong></td>
+                  <td>
+                    <% member.roles.forEach(role => { %>
+                      <span class="badge bg-secondary me-1"><%= role %></span>
+                    <% }); %>
+                  </td>
+                  <td class="text-center">
+                    <span class="badge bg-info"><%= member.surgeryCount %></span>
+                  </td>
+                  <td class="text-center">
+                    <button type="button" class="btn btn-sm btn-outline-info" 
+                      onclick="toggleDetails('<%= member.staffId %>')">
+                      <i class="fas fa-chevron-down"></i>
+                    </button>
+                  </td>
+                </tr>
+                <tr id="details-<%= member.staffId %>" style="display: none;">
+                  <td colspan="5">
+                    <div class="p-3 bg-light">
+                      <h6 class="mb-3">Surgery Participation:</h6>
+                      <table class="table table-sm mb-0">
+                        <thead class="table-light">
+                          <tr>
+                            <th>Case Number</th>
+                            <th>Date</th>
+                            <th>Role</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <% member.surgeries.forEach(surgery => { %>
+                            <tr>
+                              <td>
+                                <code><%= surgery.caseNumber %></code>
+                              </td>
+                              <td>
+                                <small><%= new Date(surgery.date).toLocaleDateString('fr-DZ') %></small>
+                              </td>
+                              <td>
+                                <span class="badge bg-secondary"><%= surgery.role %></span>
+                              </td>
+                            </tr>
+                          <% }); %>
+                        </tbody>
+                      </table>
+                    </div>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <div class="alert alert-info mb-0">
+          <i class="fas fa-info-circle me-2"></i>No staff participation found for the selected filters.
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<script>
+function toggleDetails(staffId) {
+  const element = document.getElementById('details-' + staffId);
+  if (element) {
+    if (element.style.display === 'none') {
+      element.style.display = 'table-row';
+    } else {
+      element.style.display = 'none';
+    }
+  }
+}
+</script>

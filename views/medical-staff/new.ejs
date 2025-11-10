@@ -1,0 +1,86 @@
+<div class="modal fade medical-modal" id="newStaffModal" tabindex="-1" aria-labelledby="newStaffModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <form action="/medicalstaff" method="POST" class="modal-content" novalidate>
+      <div class="modal-header">
+        <h5 class="modal-title" id="newStaffModalLabel"><i class="bi bi-person-plus-fill"></i> Add Medical Staff</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label medical-label" for="new-employeeid">Employee ID</label>
+            <input type="text" id="new-employeeid" name="employeeId" class="form-control medical-input" required aria-describedby="employeeIdHelp">
+            <div class="invalid-feedback">Please provide an employee ID.</div>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label medical-label" for="new-firstname">First Name</label>
+            <input type="text" id="new-firstname" name="firstName" class="form-control medical-input" required aria-describedby="firstNameHelp">
+            <div class="invalid-feedback">Please provide a first name.</div>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label medical-label" for="new-lastname">Last Name</label>
+            <input type="text" id="new-lastname" name="lastName" class="form-control medical-input" required aria-describedby="lastNameHelp">
+            <div class="invalid-feedback">Please provide a last name.</div>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label medical-label" for="new-dob">Date of Birth</label>
+            <input type="date" id="new-dob" name="dateOfBirth" class="form-control medical-input" required aria-describedby="dobHelp">
+            <div class="invalid-feedback">Please provide a date of birth.</div>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label medical-label" for="new-gender">Gender</label>
+            <select id="new-gender" name="gender" class="form-select medical-input" required aria-describedby="genderHelp">
+              <option value="">Select Gender</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </select>
+            <div class="invalid-feedback">Please select a gender.</div>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label medical-label" for="new-phone">Phone</label>
+            <input type="tel" id="new-phone" name="phones[]" class="form-control medical-input" required aria-describedby="phoneHelp">
+            <div class="invalid-feedback">Please provide a phone number.</div>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label medical-label" for="new-email">Email</label>
+            <input type="email" id="new-email" name="email" class="form-control medical-input" required aria-describedby="emailHelp">
+            <div class="invalid-feedback">Please provide a valid email address.</div>
+          </div>
+          <div class="col-12"><hr><h6>Professional Information</h6></div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label medical-label" for="new-experience">Years of Experience</label>
+            <input type="number" id="new-experience" name="professionalInfo[yearsOfExperience]" class="form-control medical-input" min="0" value="0">
+          </div>
+          <div class="col-12"><hr><h6>Functions</h6></div>
+          <div class="col-12 mb-3">
+            <label class="form-label medical-label">Assign Functions</label>
+            <div class="form-check">
+              <% functions.forEach(func => { %>
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="new-function-<%= func._id %>" name="functions[]" value="<%= func._id %>">
+                  <label class="form-check-label" for="new-function-<%= func._id %>">
+                    <%= func.name %>
+                  </label>
+                </div>
+              <% }); %>
+            </div>
+          </div>
+        </div>
+        <!-- Error messages container -->
+        <div id="new-staff-form-errors" class="alert alert-danger d-none" role="alert">
+          <h6 class="alert-heading"><i class="bi bi-exclamation-triangle-fill"></i> Please correct the following errors:</h6>
+          <ul id="new-staff-error-list"></ul>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          <i class="bi bi-x-circle"></i> Cancel
+        </button>
+        <button type="submit" class="btn btn-medical-success" id="new-staff-submit-btn">
+          <span class="spinner-border spinner-border-sm d-none" role="status"></span>
+          <i class="bi bi-check-circle"></i> Save Staff
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

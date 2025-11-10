@@ -1,0 +1,37 @@
+<div class="modal fade medical-modal" id="updateStatusModal" tabindex="-1">
+  <div class="modal-dialog">
+    <form action="/surgeries/update-status" method="POST" class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-pencil-square"></i> Update Surgery Status</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="update-id" name="id">
+        <div class="mb-3">
+          <label class="form-label">Status</label>
+          <select id="update-status" name="status" class="form-select medical-input" required>
+            <option value="scheduled">Scheduled</option>
+            <option value="pre-op">Pre-Op</option>
+            <option value="in-progress">In Progress</option>
+            <option value="post-op">Post-Op</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+            <option value="postponed">Postponed</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Actual Start Time (Optional)</label>
+          <input type="datetime-local" name="actualStartTime" class="form-control medical-input">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Actual End Time (Optional)</label>
+          <input type="datetime-local" name="actualEndTime" class="form-control medical-input">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-medical-warning">Update Status</button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,210 @@
+<div class="container-fluid mt-5">
+  <div class="row mb-4">
+    <div class="col-12">
+      <h1 class="h3 mb-2">
+        <i class="fas fa-chart-bar me-2"></i>Surgeon Revenue Summary
+      </h1>
+      <a href="/reports" class="btn btn-sm btn-secondary">
+        <i class="fas fa-arrow-left me-1"></i>Back to Reports
+      </a>
+    </div>
+  </div>
+
+  <!-- Filter Section -->
+  <div class="card mb-4 shadow">
+    <div class="card-header bg-light">
+      <h6 class="m-0 font-weight-bold">
+        <i class="fas fa-filter me-2"></i>Filters
+      </h6>
+    </div>
+    <div class="card-body">
+      <form method="GET" action="/reports/surgeon-revenue" class="row">
+        <div class="col-md-2">
+          <label class="form-label">Start Date</label>
+          <input type="date" name="startDate" class="form-control form-control-sm" 
+            value="<%= filters.startDate || '' %>">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">End Date</label>
+          <input type="date" name="endDate" class="form-control form-control-sm" 
+            value="<%= filters.endDate || '' %>">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Surgeon</label>
+          <select name="surgeonId" class="form-select form-select-sm">
+            <option value="">-- All Surgeons --</option>
+            <% surgeons.forEach(surgeon => { %>
+              <option value="<%= surgeon._id %>" 
+                <%= filters.surgeonId === surgeon._id.toString() ? 'selected' : '' %>>
+                <%= surgeon.code %> - <%= surgeon.firstName %> <%= surgeon.lastName %>
+              </option>
+            <% }); %>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Specialty</label>
+          <select name="specialtyId" class="form-select form-select-sm">
+            <option value="">-- All Specialties --</option>
+            <% specialties.forEach(specialty => { %>
+              <option value="<%= specialty._id %>" 
+                <%= filters.specialtyId === specialty._id.toString() ? 'selected' : '' %>>
+                <%= specialty.name %>
+              </option>
+            <% }); %>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">&nbsp;</label>
+          <button type="submit" class="btn btn-primary btn-sm w-100">
+            <i class="fas fa-sync me-1"></i>Apply
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Summary Stats -->
+  <div class="row mb-4">
+    <div class="col-md-4">
+      <div class="card border-left-primary shadow h-100">
+        <div class="card-body">
+          <div class="text-primary font-weight-bold text-uppercase mb-1">Total Surgeons</div>
+          <div class="h3 mb-0"><%= summary.length %></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card border-left-success shadow h-100">
+        <div class="card-body">
+          <div class="text-success font-weight-bold text-uppercase mb-1">Total Surgeries</div>
+          <div class="h3 mb-0"><%= summary.reduce((sum, s) => sum + s.surgeryCount, 0) %></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card border-left-info shadow h-100">
+        <div class="card-body">
+          <div class="text-info font-weight-bold text-uppercase mb-1">Total Amount</div>
+          <div class="h3 mb-0">
+            <%= new Intl.NumberFormat('fr-DZ', { 
+              style: 'currency', 
+              currency: 'DZD',
+              minimumFractionDigits: 0,
+              maximumFractionDigits: 0
+            }).format(summary.reduce((sum, s) => sum + s.totalAmount, 0)) %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results Table -->
+  <div class="card shadow">
+    <div class="card-header bg-light">
+      <h6 class="m-0 font-weight-bold">
+        <i class="fas fa-table me-2"></i>Surgeon Revenue Details
+      </h6>
+    </div>
+    <div class="card-body">
+      <% if (summary.length > 0) { %>
+        <div class="table-responsive">
+          <table class="table table-hover table-sm">
+            <thead class="table-light">
+              <tr>
+                <th>Surgeon Code</th>
+                <th>Surgeon Name</th>
+                <th class="text-center">Surgery Count</th>
+                <th class="text-end">Total Amount</th>
+                <th class="text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% summary.forEach(surgeon => { %>
+                <tr>
+                  <td>
+                    <span class="badge bg-primary"><%= surgeon.surgeonCode %></span>
+                  </td>
+                  <td><strong><%= surgeon.surgeonName %></strong></td>
+                  <td class="text-center">
+                    <span class="badge bg-info"><%= surgeon.surgeryCount %></span>
+                  </td>
+                  <td class="text-end">
+                    <strong>
+                      <%= new Intl.NumberFormat('fr-DZ', { 
+                        style: 'currency', 
+                        currency: 'DZD',
+                        minimumFractionDigits: 0,
+                        maximumFractionDigits: 0
+                      }).format(surgeon.totalAmount) %>
+                    </strong>
+                  </td>
+                  <td class="text-center">
+                    <button type="button" class="btn btn-sm btn-outline-info" 
+                      onclick="toggleDetails('<%= surgeon.surgeonId %>')">
+                      <i class="fas fa-chevron-down"></i>
+                    </button>
+                  </td>
+                </tr>
+                <tr id="details-<%= surgeon.surgeonId %>" style="display: none;">
+                  <td colspan="5">
+                    <div class="p-3 bg-light">
+                      <h6 class="mb-3">Surgeries Details:</h6>
+                      <table class="table table-sm mb-0">
+                        <thead class="table-light">
+                          <tr>
+                            <th>Case Number</th>
+                            <th>Date</th>
+                            <th>Procedure</th>
+                            <th class="text-end">Amount</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <% surgeon.surgeries.forEach(surgery => { %>
+                            <tr>
+                              <td>
+                                <code><%= surgery.caseNumber %></code>
+                              </td>
+                              <td>
+                                <small><%= new Date(surgery.date).toLocaleDateString('fr-DZ') %></small>
+                              </td>
+                              <td><%= surgery.procedureName %></td>
+                              <td class="text-end">
+                                <%= new Intl.NumberFormat('fr-DZ', { 
+                                  style: 'currency', 
+                                  currency: 'DZD',
+                                  minimumFractionDigits: 0,
+                                  maximumFractionDigits: 0
+                                }).format(surgery.amount) %>
+                              </td>
+                            </tr>
+                          <% }); %>
+                        </tbody>
+                      </table>
+                    </div>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <div class="alert alert-info mb-0">
+          <i class="fas fa-info-circle me-2"></i>No surgeries found for the selected filters.
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<script>
+function toggleDetails(surgeonId) {
+  const element = document.getElementById('details-' + surgeonId);
+  if (element) {
+    if (element.style.display === 'none') {
+      element.style.display = 'table-row';
+    } else {
+      element.style.display = 'none';
+    }
+  }
+}
+</script>

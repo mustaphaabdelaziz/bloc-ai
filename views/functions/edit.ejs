@@ -1,0 +1,68 @@
+<!-- views/functions/edit.ejs - Edit Function Modal -->
+<div class="modal fade" id="editFunctionModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content medical-modal">
+      <div class="modal-header medical-modal-header">
+        <h5 class="modal-title"><i class="bi bi-pencil-square"></i> Edit Function</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="editFunctionForm" method="POST" class="medical-form">
+        <!-- Hidden fields for method override and function ID -->
+        <input type="hidden" id="editFunctionId" name="functionId">
+        <input type="hidden" name="_method" value="PUT">
+        
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="editCode" class="form-label">Code</label>
+            <input 
+              type="text" 
+              class="form-control medical-input" 
+              id="editCode" 
+              disabled 
+              readonly
+            >
+            <small class="form-text text-muted">
+              <i class="bi bi-info-circle"></i> Code cannot be changed after creation
+            </small>
+          </div>
+          
+          <div class="mb-3">
+            <label for="editName" class="form-label">
+              Name <span class="text-danger">*</span>
+            </label>
+            <input 
+              type="text" 
+              class="form-control medical-input" 
+              id="editName" 
+              name="name" 
+              placeholder="Function name" 
+              required
+            >
+          </div>
+          
+          <div class="mb-3">
+            <label for="editDescription" class="form-label">Description</label>
+            <textarea 
+              class="form-control medical-input" 
+              id="editDescription" 
+              name="description" 
+              rows="3" 
+              placeholder="Enter a brief description of this function..."
+            ></textarea>
+            <small class="form-text text-muted">Optional: Describe the responsibilities of this function</small>
+          </div>
+        </div>
+        
+        <div class="modal-footer">
+          <button type="button" class="btn btn-medical-secondary" data-bs-dismiss="modal">
+            <i class="bi bi-x-circle"></i> Cancel
+          </button>
+          <button type="submit" class="btn btn-medical-success">
+            <i class="bi bi-check-circle"></i> Update Function
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+

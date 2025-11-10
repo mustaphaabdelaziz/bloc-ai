@@ -1,0 +1,1045 @@
+﻿<%- include('../partials/head') %>
+
+<!-- Medical Dashboard Styles -->
+<style>
+    /* Medical Color Palette */
+    :root {
+        --medical-primary: #2563eb;      /* Professional blue */
+        --medical-secondary: #059669;    /* Medical green */
+        --medical-accent: #dc2626;       /* Emergency red */
+        --medical-warning: #d97706;      /* Warning amber */
+        --medical-info: #0891b2;         /* Info cyan */
+        --medical-light: #f8fafc;        /* Clean white */
+        --medical-dark: #1e293b;         /* Dark slate */
+        --medical-gray: #64748b;         /* Medical gray */
+        --medical-success: #16a34a;      /* Success green */
+        --medical-emergency: #dc2626;    /* Emergency red */
+    }
+
+    /* Medical Background Patterns */
+    .medical-bg-pattern {
+        background-image:
+            radial-gradient(circle at 25% 25%, rgba(37, 99, 235, 0.05) 0%, transparent 50%),
+            radial-gradient(circle at 75% 75%, rgba(5, 150, 105, 0.05) 0%, transparent 50%);
+        background-size: 100px 100px;
+    }
+
+    /* Enhanced Stat Cards with Medical Theme */
+    .medical-stat-card {
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 250, 252, 0.9) 100%);
+        border: 1px solid rgba(37, 99, 235, 0.1);
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(37, 99, 235, 0.08);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        backdrop-filter: blur(10px);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .medical-stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--medical-primary), var(--medical-secondary));
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .medical-stat-card:hover::before {
+        opacity: 1;
+    }
+
+    .medical-stat-card:hover {
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: 0 20px 40px rgba(37, 99, 235, 0.15);
+        border-color: rgba(37, 99, 235, 0.2);
+    }
+
+    /* Medical Icon Containers */
+    .medical-icon-container {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+        position: relative;
+        background: linear-gradient(135deg, currentColor 0%, rgba(255,255,255,0.2) 100%);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        transition: all 0.3s ease;
+    }
+
+    .medical-stat-card:hover .medical-icon-container {
+        transform: scale(1.1) rotate(5deg);
+        box-shadow: 0 12px 35px rgba(0,0,0,0.2);
+    }
+
+    .medical-icon-container i {
+        font-size: 2.5rem;
+        color: white;
+        filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+    }
+
+    /* Medical Card Variants */
+    .medical-card-patients { --card-color: var(--medical-primary); }
+    .medical-card-surgeons { --card-color: var(--medical-success); }
+    .medical-card-staff { --card-color: var(--medical-info); }
+    .medical-card-rooms { --card-color: var(--medical-warning); }
+    .medical-card-surgeries { --card-color: var(--medical-secondary); }
+    .medical-card-scheduled { --card-color: var(--medical-primary); }
+    .medical-card-today { --card-color: var(--medical-success); }
+    .medical-card-completed { --card-color: var(--medical-info); }
+
+    .medical-stat-card .medical-icon-container {
+        color: var(--card-color);
+    }
+
+    /* Medical Typography */
+    .medical-title {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        font-weight: 700;
+        color: var(--medical-dark);
+        letter-spacing: -0.025em;
+    }
+
+    .medical-subtitle {
+        color: var(--medical-gray);
+        font-weight: 500;
+        font-size: 0.95rem;
+    }
+
+    .medical-number {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        font-weight: 800;
+        font-size: 2.5rem;
+        background: linear-gradient(135deg, var(--card-color), rgba(255,255,255,0.8));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 0.5rem;
+    }
+
+    .medical-label {
+        color: var(--medical-gray);
+        font-weight: 600;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    /* Enhanced Performance Metrics */
+    .performance-metric-card {
+        background: linear-gradient(135deg, rgba(37, 99, 235, 0.05) 0%, rgba(5, 150, 105, 0.05) 100%);
+        border: 2px solid transparent;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 15px;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .performance-metric-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        background: linear-gradient(180deg, var(--medical-primary), var(--medical-secondary));
+    }
+
+    .performance-metric-card:hover {
+        border-color: rgba(37, 99, 235, 0.2);
+        transform: translateX(4px);
+        box-shadow: 0 8px 25px rgba(37, 99, 235, 0.1);
+    }
+
+    .metric-label {
+        font-size: 0.875rem;
+        color: var(--medical-gray);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 8px;
+    }
+
+    .metric-value {
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--medical-primary);
+        margin-bottom: 4px;
+    }
+
+    .metric-description {
+        font-size: 0.8rem;
+        color: var(--medical-gray);
+        font-weight: 500;
+    }
+
+    /* Medical Status Indicators */
+    .status-indicator {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .status-scheduled {
+        background: rgba(37, 99, 235, 0.1);
+        color: var(--medical-primary);
+        border: 1px solid rgba(37, 99, 235, 0.2);
+    }
+
+    .status-completed {
+        background: rgba(5, 150, 105, 0.1);
+        color: var(--medical-success);
+        border: 1px solid rgba(5, 150, 105, 0.2);
+    }
+
+    .status-emergency {
+        background: rgba(220, 38, 38, 0.1);
+        color: var(--medical-emergency);
+        border: 1px solid rgba(220, 38, 38, 0.2);
+        animation: pulse 2s infinite;
+    }
+
+    .status-warning {
+        background: rgba(217, 119, 6, 0.1);
+        color: var(--medical-warning);
+        border: 1px solid rgba(217, 119, 6, 0.2);
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.7; }
+    }
+
+    /* Medical Progress Bars */
+    .medical-progress {
+        height: 8px;
+        border-radius: 4px;
+        background: rgba(255, 255, 255, 0.3);
+        overflow: hidden;
+        position: relative;
+    }
+
+    .medical-progress-bar {
+        height: 100%;
+        border-radius: 4px;
+        transition: width 0.6s ease;
+        position: relative;
+    }
+
+    .medical-progress-bar::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+        animation: shimmer 2s infinite;
+    }
+
+    @keyframes shimmer {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(100%); }
+    }
+
+    /* Enhanced Medical Cards */
+    .medical-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(37, 99, 235, 0.1);
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(37, 99, 235, 0.08);
+        transition: all 0.3s ease;
+    }
+
+    .medical-card:hover {
+        box-shadow: 0 8px 30px rgba(37, 99, 235, 0.12);
+        border-color: rgba(37, 99, 235, 0.2);
+    }
+
+    .medical-card-header {
+        background: linear-gradient(135deg, rgba(37, 99, 235, 0.05) 0%, rgba(5, 150, 105, 0.05) 100%);
+        border-bottom: 1px solid rgba(37, 99, 235, 0.1);
+        padding: 1.25rem 1.5rem;
+        border-radius: 12px 12px 0 0;
+    }
+
+    .medical-card-title {
+        color: var(--medical-dark);
+        font-weight: 700;
+        font-size: 1.1rem;
+        margin-bottom: 0;
+    }
+
+    /* Medical Table Styling */
+    .medical-table {
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(37, 99, 235, 0.08);
+    }
+
+    .medical-table thead th {
+        background: linear-gradient(135deg, var(--medical-primary), rgba(37, 99, 235, 0.8));
+        color: white;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        letter-spacing: 0.05em;
+        padding: 1rem;
+        border: none;
+    }
+
+    .medical-table tbody tr {
+        transition: all 0.2s ease;
+        border-bottom: 1px solid rgba(37, 99, 235, 0.05);
+    }
+
+    .medical-table tbody tr:hover {
+        background: rgba(37, 99, 235, 0.02);
+        transform: scale(1.01);
+    }
+
+    .medical-table tbody td {
+        padding: 1rem;
+        vertical-align: middle;
+        color: var(--medical-dark);
+    }
+
+    /* Medical Buttons */
+    .btn-medical-primary {
+        background: linear-gradient(135deg, var(--medical-primary), rgba(37, 99, 235, 0.8));
+        border: none;
+        color: white;
+        font-weight: 600;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(37, 99, 235, 0.2);
+    }
+
+    .btn-medical-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(37, 99, 235, 0.3);
+        background: linear-gradient(135deg, rgba(37, 99, 235, 0.9), var(--medical-primary));
+    }
+
+    .btn-medical-success {
+        background: linear-gradient(135deg, var(--medical-success), rgba(5, 150, 105, 0.8));
+        border: none;
+        color: white;
+        font-weight: 600;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(5, 150, 105, 0.2);
+    }
+
+    .btn-medical-success:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(5, 150, 105, 0.3);
+        background: linear-gradient(135deg, rgba(5, 150, 105, 0.9), var(--medical-success));
+    }
+
+    /* Chart Container Enhancement */
+    .chart-container {
+        position: relative;
+        height: 320px;
+        margin-bottom: 20px;
+        background: rgba(255, 255, 255, 0.8);
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 4px 20px rgba(37, 99, 235, 0.08);
+        border: 1px solid rgba(37, 99, 235, 0.1);
+    }
+
+    /* Emergency Alert Styling */
+    .emergency-alert {
+        background: linear-gradient(135deg, rgba(220, 38, 38, 0.1) 0%, rgba(220, 38, 38, 0.05) 100%);
+        border: 2px solid var(--medical-emergency);
+        border-radius: 12px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        animation: emergency-pulse 2s infinite;
+    }
+
+    @keyframes emergency-pulse {
+        0%, 100% {
+            border-color: var(--medical-emergency);
+            box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.3);
+        }
+        50% {
+            border-color: rgba(220, 38, 38, 0.8);
+            box-shadow: 0 0 0 8px rgba(220, 38, 38, 0);
+        }
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .medical-stat-card {
+            margin-bottom: 1rem;
+        }
+
+        .medical-icon-container {
+            width: 60px;
+            height: 60px;
+        }
+
+        .medical-icon-container i {
+            font-size: 2rem;
+        }
+
+        .medical-number {
+            font-size: 2rem;
+        }
+
+        .chart-container {
+            height: 250px;
+        }
+    }
+
+    /* Loading States */
+    .medical-loading {
+        background: linear-gradient(90deg, rgba(37, 99, 235, 0.1) 25%, rgba(255,255,255,0.1) 50%, rgba(37, 99, 235, 0.1) 75%);
+        background-size: 200% 100%;
+        animation: loading 1.5s infinite;
+    }
+
+    @keyframes loading {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+    }
+</style>
+
+<div class="container-fluid medical-bg-pattern">
+    <!-- Medical Dashboard Header -->
+    <div class="page-header bg-primary text-white mb-4" style="background: linear-gradient(135deg, var(--medical-primary) 0%, var(--medical-secondary) 100%); border-radius: 0 0 16px 16px;">
+        <div class="container-fluid">
+            <div class="row align-items-center">
+                <div class="col">
+                    <h1 class="h3 mb-0 medical-title">
+                        <i class="bi bi-activity me-3"></i>
+                        Medical Dashboard
+                    </h1>
+                    <p class="mb-0 medical-subtitle">Clinical Operations Management Center</p>
+                </div>
+                <div class="col-auto">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="text-end">
+                            <div class="fw-bold fs-6"><%= new Date().toLocaleDateString('en-US', { weekday: 'long' }) %></div>
+                            <div class="opacity-75"><%= new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) %></div>
+                        </div>
+                        <div class="status-indicator status-completed">
+                            <i class="bi bi-circle-fill"></i>
+                            System Online
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Clinical Statistics Overview -->
+    <div class="row g-4 mb-4">
+        <!-- Patient Registry -->
+        <div class="col-xl-3 col-md-6">
+            <div class="medical-stat-card medical-card-patients h-100">
+                <div class="card-body text-center">
+                    <div class="medical-icon-container">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                    <h3 class="medical-number"><%= stats.totalPatients || 0 %></h3>
+                    <p class="medical-label mb-0">Patient Registry</p>
+                    <small class="text-muted mt-2 d-block">Active Cases</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Surgical Team -->
+        <div class="col-xl-3 col-md-6">
+            <div class="medical-stat-card medical-card-surgeons h-100">
+                <div class="card-body text-center">
+                    <div class="medical-icon-container">
+                        <i class="bi bi-person-badge"></i>
+                    </div>
+                    <h3 class="medical-number"><%= stats.totalSurgeons || 0 %></h3>
+                    <p class="medical-label mb-0">Surgical Team</p>
+                    <small class="text-muted mt-2 d-block">Certified Surgeons</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Clinical Staff -->
+        <div class="col-xl-3 col-md-6">
+            <div class="medical-stat-card medical-card-staff h-100">
+                <div class="card-body text-center">
+                    <div class="medical-icon-container">
+                        <i class="bi bi-person-lines-fill"></i>
+                    </div>
+                    <h3 class="medical-number"><%= stats.totalStaff || 0 %></h3>
+                    <p class="medical-label mb-0">Clinical Staff</p>
+                    <small class="text-muted mt-2 d-block">Medical Personnel</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Operating Facilities -->
+        <div class="col-xl-3 col-md-6">
+            <div class="medical-stat-card medical-card-rooms h-100">
+                <div class="card-body text-center">
+                    <div class="medical-icon-container">
+                        <i class="bi bi-hospital"></i>
+                    </div>
+                    <h3 class="medical-number"><%= stats.totalRooms || 0 %></h3>
+                    <p class="medical-label mb-0">Operating Rooms</p>
+                    <small class="text-muted mt-2 d-block">Surgical Suites</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Surgical Operations Overview -->
+    <div class="row g-4 mb-4">
+        <!-- Total Procedures -->
+        <div class="col-xl-3 col-md-6">
+            <div class="medical-stat-card medical-card-surgeries h-100">
+                <div class="card-body text-center">
+                    <div class="medical-icon-container">
+                        <i class="bi bi-clipboard-data"></i>
+                    </div>
+                    <h3 class="medical-number"><%= stats.totalSurgeries || 0 %></h3>
+                    <p class="medical-label mb-0">Total Procedures</p>
+                    <small class="text-muted mt-2 d-block">Surgical Cases</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scheduled Procedures -->
+        <div class="col-xl-3 col-md-6">
+            <div class="medical-stat-card medical-card-scheduled h-100">
+                <div class="card-body text-center">
+                    <div class="medical-icon-container">
+                        <i class="bi bi-calendar-check"></i>
+                    </div>
+                    <h3 class="medical-number"><%= stats.scheduledSurgeries || 0 %></h3>
+                    <p class="medical-label mb-0">Scheduled Cases</p>
+                    <small class="text-muted mt-2 d-block">In Queue</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Today's Schedule -->
+        <div class="col-xl-3 col-md-6">
+            <div class="medical-stat-card medical-card-today h-100">
+                <div class="card-body text-center">
+                    <div class="medical-icon-container">
+                        <i class="bi bi-calendar-day"></i>
+                    </div>
+                    <h3 class="medical-number"><%= stats.todaySurgeries || 0 %></h3>
+                    <p class="medical-label mb-0">Today's Schedule</p>
+                    <small class="text-muted mt-2 d-block">Operating Today</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Completed Procedures -->
+        <div class="col-xl-3 col-md-6">
+            <div class="medical-stat-card medical-card-completed h-100">
+                <div class="card-body text-center">
+                    <div class="medical-icon-container">
+                        <i class="bi bi-check-circle-fill"></i>
+                    </div>
+                    <h3 class="medical-number"><%= stats.completedSurgeries || 0 %></h3>
+                    <p class="medical-label mb-0">Completed Cases</p>
+                    <small class="text-muted mt-2 d-block">Successfully Done</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Room Status & Quick Actions -->
+        <!-- Operating Room Status & Clinical Actions -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <div class="medical-card">
+                <div class="medical-card-header">
+                    <h5 class="medical-card-title mb-0">
+                        <i class="bi bi-hospital me-2"></i>
+                        Operating Room Utilization
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <div class="p-3 bg-success bg-opacity-10 rounded medical-stat-card" style="border: 2px solid var(--medical-success);">
+                                <h4 class="text-success mb-1 fw-bold"><%= stats.availableRooms || 0 %></h4>
+                                <small class="text-muted fw-semibold">Available Suites</small>
+                                <% if (stats.totalRooms > 0) { 
+                                    const availablePct = Math.round((stats.availableRooms / stats.totalRooms * 100));
+                                %>
+                                    <div class="mt-3">
+                                        <div class="medical-progress">
+                                            <div class="medical-progress-bar bg-success" role="progressbar" aria-valuenow="<%= availablePct %>" aria-valuemin="0" aria-valuemax="100" style="width: <%= availablePct %>%"></div>
+                                        </div>
+                                        <small class="text-muted mt-1 d-block"><%= availablePct %>% utilization</small>
+                                    </div>
+                                <% } %>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 bg-warning bg-opacity-10 rounded medical-stat-card" style="border: 2px solid var(--medical-warning);">
+                                <h4 class="text-warning mb-1 fw-bold"><%= stats.occupiedRooms || 0 %></h4>
+                                <small class="text-muted fw-semibold">In Operation</small>
+                                <% if (stats.totalRooms > 0) { 
+                                    const occupiedPct = Math.round((stats.occupiedRooms / stats.totalRooms * 100));
+                                %>
+                                    <div class="mt-3">
+                                        <div class="medical-progress">
+                                            <div class="medical-progress-bar bg-warning" role="progressbar" aria-valuenow="<%= occupiedPct %>" aria-valuemin="0" aria-valuemax="100" style="width: <%= occupiedPct %>%"></div>
+                                        </div>
+                                        <small class="text-muted mt-1 d-block"><%= occupiedPct %>% active</small>
+                                    </div>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Clinical Quick Actions -->
+        <div class="col-md-6">
+            <div class="medical-card">
+                <div class="medical-card-header">
+                    <h5 class="medical-card-title mb-0">
+                        <i class="bi bi-lightning-charge me-2"></i>
+                        Clinical Operations
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <a href="/patients/new" class="btn btn-medical-primary w-100" title="Register new patient">
+                                <i class="bi bi-person-plus-fill me-1"></i>
+                                New Patient
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a href="/surgeries/new" class="btn btn-medical-success w-100" title="Schedule surgical procedure">
+                                <i class="bi bi-clipboard-plus-fill me-1"></i>
+                                Schedule Surgery
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a href="/surgeons" class="btn btn-medical-info w-100" title="View surgical team">
+                                <i class="bi bi-person-badge-fill me-1"></i>
+                                Surgical Team
+                            </a>
+                        </div>
+                        <div class="col-6">
+                            <a href="/reports" class="btn btn-medical-warning w-100" title="Clinical analytics & reports">
+                                <i class="bi bi-graph-up-arrow me-1"></i>
+                                Analytics
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Clinical Performance Metrics -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-4">
+            <div class="medical-card">
+                <div class="medical-card-header">
+                    <h5 class="medical-card-title mb-0">
+                        <i class="bi bi-graph-up-arrow me-2"></i>
+                        Clinical Performance
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <% if (stats.totalSurgeries > 0) { 
+                        const completionRate = Math.round((stats.completedSurgeries / stats.totalSurgeries * 100));
+                        const scheduledRate = Math.round((stats.scheduledSurgeries / stats.totalSurgeries * 100));
+                    %>
+                        <div class="performance-metric-card">
+                            <div class="metric-label">Case Completion Rate</div>
+                            <div class="metric-value"><%= completionRate %>%</div>
+                            <div class="metric-description"><%= stats.completedSurgeries %> of <%= stats.totalSurgeries %> procedures completed</div>
+                        </div>
+                        <div class="performance-metric-card">
+                            <div class="metric-label">Scheduled Procedures</div>
+                            <div class="metric-value"><%= scheduledRate %>%</div>
+                            <div class="metric-description"><%= stats.scheduledSurgeries %> cases in surgical queue</div>
+                        </div>
+                        <div class="performance-metric-card">
+                            <div class="metric-label">Today's Operations</div>
+                            <div class="metric-value"><%= stats.todaySurgeries %></div>
+                            <div class="metric-description">Scheduled for today</div>
+                        </div>
+                    <% } else { %>
+                        <div class="alert alert-info" role="alert">
+                            <i class="bi bi-info-circle-fill me-2"></i>
+                            <strong>No surgical data available</strong><br>
+                            <small>Performance metrics will appear once procedures are recorded</small>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+
+        <!-- Monthly Surgeries Chart -->
+        <div class="col-lg-8">
+            <div class="medical-card">
+                <div class="card-header bg-light">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-bar-chart me-2"></i>
+                        Surgery Trends (Last 6 Months)
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <% if (monthlySurgeries && monthlySurgeries.length > 0) { %>
+                        <div class="chart-container">
+                            <canvas id="monthlySurgeriesChart"></canvas>
+                        </div>
+                    <% } else { %>
+                        <div class="text-center py-4">
+                            <i class="bi bi-graph-up text-muted fs-1 mb-3"></i>
+                            <p class="text-muted">No surgery data available for the last 6 months</p>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upcoming Surgeries & Low Stock -->
+    <div class="row g-4 mb-4">
+        <!-- Upcoming Surgical Cases -->
+        <div class="col-lg-8">
+            <div class="medical-card">
+                <div class="medical-card-header d-flex justify-content-between align-items-center">
+                    <h5 class="medical-card-title mb-0">
+                        <i class="bi bi-calendar-event me-2"></i>
+                        Surgical Schedule (Next 7 Days)
+                    </h5>
+                    <a href="/surgeries" class="btn btn-sm btn-medical-primary">
+                        <i class="bi bi-eye me-1"></i>
+                        View All Cases
+                    </a>
+                </div>
+                <div class="card-body">
+                    <% if (upcomingSurgeries && upcomingSurgeries.length > 0) { %>
+                        <div class="table-responsive">
+                            <table class="table table-hover medical-table">
+                                <thead>
+                                    <tr>
+                                        <th>Patient</th>
+                                        <th>Procedure Type</th>
+                                        <th>Lead Surgeon</th>
+                                        <th>Scheduled Time</th>
+                                        <th>Operating Room</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% upcomingSurgeries.forEach(surgery => { %>
+                                        <tr>
+                                            <td>
+                                                <% if (surgery.patient) { %>
+                                                    <div>
+                                                        <strong class="text-dark"><%= surgery.patient.firstName %> <%= surgery.patient.lastName %></strong>
+                                                        <br>
+                                                        <small class="text-muted">ID: <%= surgery.patient.medicalRecordNumber %></small>
+                                                    </div>
+                                                <% } else { %>
+                                                    <em class="text-muted">Patient not assigned</em>
+                                                <% } %>
+                                            </td>
+                                            <td>
+                                                <% if (surgery.preOperative && surgery.preOperative.plannedProcedure) { %>
+                                                    <div>
+                                                        <strong><%= surgery.preOperative.plannedProcedure.designation %></strong>
+                                                        <br>
+                                                        <small class="text-muted"><%= surgery.preOperative.plannedProcedure.category %></small>
+                                                    </div>
+                                                <% } else { %>
+                                                    <em class="text-muted">Procedure not specified</em>
+                                                <% } %>
+                                            </td>
+                                            <td>
+                                                <% if (surgery.surgicalTeam && surgery.surgicalTeam.primarySurgeon) { %>
+                                                    <div>
+                                                        <strong>Dr. <%= surgery.surgicalTeam.primarySurgeon.firstName %> <%= surgery.surgicalTeam.primarySurgeon.lastName %></strong>
+                                                        <br>
+                                                        <small class="text-muted">Primary Surgeon</small>
+                                                    </div>
+                                                <% } else { %>
+                                                    <em class="text-muted">Surgeon not assigned</em>
+                                                <% } %>
+                                            </td>
+                                            <td>
+                                                <% if (surgery.operatingRoom && surgery.operatingRoom.scheduledDate) { %>
+                                                    <div>
+                                                        <strong><%= new Date(surgery.operatingRoom.scheduledDate).toLocaleDateString() %></strong>
+                                                        <br>
+                                                        <small class="text-muted">
+                                                            <i class="bi bi-clock me-1"></i>
+                                                            <%= new Date(surgery.operatingRoom.scheduledDate).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) %>
+                                                        </small>
+                                                    </div>
+                                                <% } else { %>
+                                                    <em class="text-muted">Not scheduled</em>
+                                                <% } %>
+                                            </td>
+                                            <td>
+                                                <% if (surgery.operatingRoom && surgery.operatingRoom.room) { %>
+                                                    <div>
+                                                        <strong>OR-<%= surgery.operatingRoom.room.roomNumber %></strong>
+                                                        <br>
+                                                        <small class="text-muted"><%= surgery.operatingRoom.room.name %></small>
+                                                    </div>
+                                                <% } else { %>
+                                                    <em class="text-muted">Room not assigned</em>
+                                                <% } %>
+                                            </td>
+                                            <td>
+                                                <span class="status-indicator status-<%= surgery.status === 'scheduled' ? 'scheduled' : surgery.status === 'completed' ? 'completed' : 'warning' %>">
+                                                    <i class="bi bi-circle-fill"></i>
+                                                    <%= surgery.status.charAt(0).toUpperCase() + surgery.status.slice(1) %>
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    <% }); %>
+                                </tbody>
+                            </table>
+                        </div>
+                    <% } else { %>
+                        <div class="text-center py-5">
+                            <i class="bi bi-calendar-x text-muted fs-1 mb-3"></i>
+                            <h5 class="text-muted mb-2">No Upcoming Procedures</h5>
+                            <p class="text-muted mb-0">All surgical suites are currently available</p>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+
+        <!-- Medical Supply Alerts -->
+        <div class="col-lg-4">
+            <div class="medical-card">
+                <div class="medical-card-header d-flex justify-content-between align-items-center">
+                    <h5 class="medical-card-title mb-0">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        Supply Chain Alerts
+                    </h5>
+                    <a href="/materials" class="btn btn-sm btn-medical-warning">
+                        <i class="bi bi-gear me-1"></i>
+                        Manage
+                    </a>
+                </div>
+                <div class="card-body">
+                    <% if (lowStockMaterials && lowStockMaterials.length > 0) { %>
+                        <div class="list-group list-group-flush">
+                            <% lowStockMaterials.forEach(material => { %>
+                                <div class="list-group-item px-0 border-0">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div class="flex-grow-1">
+                                            <div class="d-flex align-items-center mb-1">
+                                                <i class="bi bi-capsule text-warning me-2"></i>
+                                                <strong class="text-dark"><%= material.name %></strong>
+                                            </div>
+                                            <small class="text-muted d-block">Code: <%= material.code %></small>
+                                            <small class="text-muted d-block">Category: <%= material.category %></small>
+                                        </div>
+                                        <div class="text-end">
+                                            <span class="badge bg-danger fs-6 px-2 py-1">
+                                                <%= material.inventory.currentStock %> / <%= material.inventory.reorderPoint %>
+                                            </span>
+                                            <small class="text-muted d-block mt-1">units remaining</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            <% }); %>
+                        </div>
+                    <% } else { %>
+                        <div class="text-center py-4">
+                            <i class="bi bi-check-circle-fill text-success fs-1 mb-3"></i>
+                            <h6 class="text-success mb-2">All Supplies Optimal</h6>
+                            <p class="text-muted mb-0 small">Medical inventory levels are within safe parameters</p>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Surgical Cases -->
+    <div class="row">
+        <div class="col-12">
+            <div class="medical-card">
+                <div class="medical-card-header d-flex justify-content-between align-items-center">
+                    <h5 class="medical-card-title mb-0">
+                        <i class="bi bi-clock-history me-2"></i>
+                        Recent Surgical Activity
+                    </h5>
+                    <a href="/surgeries" class="btn btn-sm btn-medical-primary">
+                        <i class="bi bi-list-ul me-1"></i>
+                        View All Cases
+                    </a>
+                </div>
+                <div class="card-body">
+                    <% if (recentSurgeries && recentSurgeries.length > 0) { %>
+                        <div class="table-responsive">
+                            <table class="table table-hover medical-table">
+                                <thead>
+                                    <tr>
+                                        <th>Patient Information</th>
+                                        <th>Surgical Procedure</th>
+                                        <th>Surgical Team</th>
+                                        <th>Procedure Date</th>
+                                        <th>Clinical Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% recentSurgeries.forEach(surgery => { %>
+                                        <tr>
+                                            <td>
+                                                <% if (surgery.patient) { %>
+                                                    <div>
+                                                        <strong class="text-dark"><%= surgery.patient.firstName %> <%= surgery.patient.lastName %></strong>
+                                                        <br>
+                                                        <small class="text-muted">MRN: <%= surgery.patient.medicalRecordNumber %></small>
+                                                    </div>
+                                                <% } else { %>
+                                                    <em class="text-muted">Patient data unavailable</em>
+                                                <% } %>
+                                            </td>
+                                            <td>
+                                                <% if (surgery.preOperative && surgery.preOperative.plannedProcedure) { %>
+                                                    <div>
+                                                        <strong><%= surgery.preOperative.plannedProcedure.designation %></strong>
+                                                        <br>
+                                                        <small class="text-muted"><%= surgery.preOperative.plannedProcedure.category %> procedure</small>
+                                                    </div>
+                                                <% } else { %>
+                                                    <em class="text-muted">Procedure not documented</em>
+                                                <% } %>
+                                            </td>
+                                            <td>
+                                                <% if (surgery.surgicalTeam && surgery.surgicalTeam.primarySurgeon) { %>
+                                                    <div>
+                                                        <strong>Dr. <%= surgery.surgicalTeam.primarySurgeon.firstName %> <%= surgery.surgicalTeam.primarySurgeon.lastName %></strong>
+                                                        <br>
+                                                        <small class="text-muted">Attending Surgeon</small>
+                                                    </div>
+                                                <% } else { %>
+                                                    <em class="text-muted">Surgical team not assigned</em>
+                                                <% } %>
+                                            </td>
+                                            <td>
+                                                <div>
+                                                    <strong><%= new Date(surgery.createdAt).toLocaleDateString() %></strong>
+                                                    <br>
+                                                    <small class="text-muted"><%= new Date(surgery.createdAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) %></small>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="status-indicator status-<%= surgery.status === 'scheduled' ? 'scheduled' : surgery.status === 'completed' ? 'completed' : surgery.status === 'cancelled' ? 'emergency' : 'warning' %>">
+                                                    <i class="bi bi-circle-fill"></i>
+                                                    <%= surgery.status.charAt(0).toUpperCase() + surgery.status.slice(1) %>
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <a href="/surgeries/<%= surgery._id %>" class="btn btn-sm btn-medical-primary" title="View complete case details">
+                                                    <i class="bi bi-eye-fill"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    <% }); %>
+                                </tbody>
+                            </table>
+                        </div>
+                    <% } else { %>
+                        <div class="text-center py-5">
+                            <i class="bi bi-clipboard-x text-muted fs-1 mb-3"></i>
+                            <h5 class="text-muted mb-2">No Recent Surgical Activity</h5>
+                            <p class="text-muted mb-0">Surgical case history will appear here once procedures are performed</p>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<% if (monthlySurgeries && monthlySurgeries.length > 0) { %>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const surgeryData = <%= JSON.stringify(monthlySurgeries) %>;
+        
+        const labels = surgeryData.map(d => monthNames[d._id.month - 1] + ' ' + d._id.year);
+        const counts = surgeryData.map(d => d.count);
+        
+        const chartElement = document.getElementById('monthlySurgeriesChart');
+        if (chartElement) {
+            const ctx = chartElement.getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Surgeries',
+                        data: counts,
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        tension: 0.4,
+                        fill: true,
+                        pointBackgroundColor: '#667eea',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 5,
+                        pointHoverRadius: 7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    });
+</script>
+<% } %>
+
+<%- include('../partials/footer') %>

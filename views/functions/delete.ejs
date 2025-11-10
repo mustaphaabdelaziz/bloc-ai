@@ -1,0 +1,57 @@
+<!-- views/functions/delete.ejs - Delete Confirmation Modal -->
+<div class="modal fade" id="deleteFunctionModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content medical-modal">
+      <div class="modal-header medical-modal-header bg-danger bg-opacity-10">
+        <h5 class="modal-title">
+          <i class="bi bi-exclamation-triangle-fill text-danger"></i> Delete Function
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      
+      <form id="deleteFunctionForm" method="POST" class="medical-form">
+        <!-- Hidden field for method override -->
+        <input type="hidden" name="_method" value="DELETE">
+        
+        <div class="modal-body">
+          <div class="alert alert-warning" role="alert">
+            <i class="bi bi-exclamation-circle"></i>
+            <strong> Warning!</strong> This action cannot be undone.
+          </div>
+          
+          <p class="mb-3">
+            Are you sure you want to delete the function:
+          </p>
+          
+          <div class="alert alert-info" role="alert">
+            <strong><span id="deleteConfirmName"></span></strong>
+          </div>
+          
+          <p class="text-muted small mb-3">
+            This function will be permanently removed from the system.
+            All associated records may be affected.
+          </p>
+        </div>
+        
+        <div class="modal-footer">
+          <button type="button" class="btn btn-medical-secondary" data-bs-dismiss="modal">
+            <i class="bi bi-x-circle"></i> Cancel
+          </button>
+          <button type="submit" class="btn btn-danger">
+            <i class="bi bi-trash"></i> Yes, Delete Function
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+  #deleteFunctionModal .modal-content {
+    border-left: 4px solid #dc3545;
+  }
+  
+  #deleteFunctionModal .modal-header {
+    border-bottom: 2px solid #f5c6cb;
+  }
+</style>

@@ -1,0 +1,166 @@
+<div class="modal fade medical-modal" id="newPrestationModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <form action="/prestations" method="POST" class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-plus-circle-fill"></i> Add New Prestation</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Spécialité</label>
+            <select id="new-specialty" name="specialty" class="form-select medical-input" required>
+              <option value="">-- Sélectionner une spécialité --</option>
+              <% specialties.forEach(sp => { %>
+                <option value="<%= sp._id %>"><%= sp.name %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Désignation</label>
+            <input type="text" name="designation" class="form-control medical-input" required>
+          </div>
+          <div class="col-12 mb-3">
+            <label class="form-label">Description</label>
+            <textarea name="description" class="form-control medical-input" rows="2"></textarea>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Durée (min)</label>
+            <input type="number" name="duration" class="form-control medical-input" required>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Prix HT (DA)</label>
+            <input type="text" name="priceExcludingVAT" class="form-control medical-input" inputmode="decimal" required>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">TVA (%)</label>
+            <input type="number" name="vat" class="form-control medical-input" step="0.01" value="0">
+          </div>
+          <div class="col-12"><hr><h6>Gestion des Dépassements de Durée</h6></div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Unité de dépassement (minutes)</label>
+            <input type="number" name="overtimeUnit" class="form-control medical-input" step="0.01" value="0">
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Frais par unité (DA)</label>
+            <input type="text" name="costPerUnit" class="form-control medical-input" inputmode="decimal" value="0">
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Frais Urgents (%)</label>
+            <input type="number" name="emergencyFees" class="form-control medical-input" step="0.01" value="0">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-medical-success">Save Prestation</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // Currency formatter for Algerian DZ format
+  function formatDZCurrency(value) {
+    if (value === null || value === undefined || isNaN(value)) {
+      return '';
+    }
+    const num = parseFloat(value);
+    const parts = num.toFixed(2).split('.');
+    const integerPart = parts[0];
+    const decimalPart = parts[1] || '00';
+    const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    return `${formattedInteger},${decimalPart}`;
+  }
+
+  // Parse DZ formatted currency back to number
+  function parseDZCurrency(formattedValue) {
+    if (!formattedValue) return '';
+    return formattedValue.replace(/\s/g, '').replace(',', '.');
+  }
+
+  // Setup currency input formatting
+  function setupCurrencyInput(selector) {
+    const input = document.querySelector(selector);
+    if (!input) return;
+
+    input.addEventListener('input', function() {
+      let value = this.value;
+      
+      // Remove all non-numeric characters except dot
+      value = value.replace(/[^\d.]/g, '');
+      
+      // Ensure only one dot
+      const parts = value.split('.');
+      if (parts.length > 2) {
+        value = parts[0] + '.' + parts.slice(1).join('');
+      }
+      
+      // Update input with numeric value only
+      this.value = value;
+      
+      // Show formatted version in a way that doesn't interfere with input
+      if (value && !isNaN(value)) {
+        // Store for display purposes
+        this.dataset.display = formatDZCurrency(value);
+      }
+    });
+
+    input.addEventListener('blur', function() {
+      // Format on blur for better display
+      if (this.value && !isNaN(this.value)) {
+        this.value = formatDZCurrency(this.value);
+      }
+    });
+
+    input.addEventListener('focus', function() {
+      // Convert back to numeric on focus for easy editing
+      const numericValue = parseDZCurrency(this.value);
+      this.value = numericValue;
+    });
+  }
+
+  // Get the form to convert formatted values back to numbers on submit
+  const form = document.querySelector('#newPrestationModal form');
+  if (form) {
+    form.addEventListener('submit', function(e) {
+      const priceInput = document.querySelector('input[name="priceExcludingVAT"]');
+      const costInput = document.querySelector('input[name="costPerUnit"]');
+      
+      if (priceInput && priceInput.value) {
+        const numericValue = parseDZCurrency(priceInput.value);
+        priceInput.value = numericValue;
+      }
+      if (costInput && costInput.value) {
+        const numericValue = parseDZCurrency(costInput.value);
+        costInput.value = numericValue;
+      }
+    });
+  }
+
+  // Setup currency inputs
+  setupCurrencyInput('input[name="priceExcludingVAT"]');
+  setupCurrencyInput('input[name="costPerUnit"]');
+
+  // Generate prestation code based on specialty selection
+  document.getElementById('new-specialty') && document.getElementById('new-specialty').addEventListener('change', async function() {
+    const specialtyId = this.value;
+    if (specialtyId) {
+      try {
+        const response = await fetch('/prestations/generate-code', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ specialtyId: specialtyId })
+        });
+        const data = await response.json();
+        if (data.success) {
+          document.getElementById('new-code').value = data.code;
+        }
+      } catch (err) {
+        console.error('Error generating code:', err);
+      }
+    }
+  });
+</script>

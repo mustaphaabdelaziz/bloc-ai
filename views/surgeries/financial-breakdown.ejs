@@ -1,0 +1,338 @@
+<!-- Financial Breakdown View -->
+<div class="container-fluid mt-5">
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card medical-card shadow-lg">
+        <div class="card-header bg-primary text-white">
+          <h4 class="mb-0">
+            <i class="bi bi-calculator"></i> Financial Breakdown
+            <span class="badge bg-success ms-2"><%= surgery.caseNumber %></span>
+          </h4>
+        </div>
+        <div class="card-body">
+          <!-- Case Information -->
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <p><strong>Patient:</strong> <%= surgery.patient.firstName %> <%= surgery.patient.lastName %></p>
+              <p><strong>Surgeon:</strong> <%= surgery.surgicalTeam.primarySurgeon.firstName %> <%= surgery.surgicalTeam.primarySurgeon.lastName %></p>
+              <p><strong>Procedure:</strong> <%= surgery.preOperative.plannedProcedure.designation %></p>
+            </div>
+            <div class="col-md-6">
+              <p><strong>Urgency:</strong> <span class="badge bg-warning"><%= surgery.preOperative.urgency %></span></p>
+              <p><strong>Date:</strong> <%= new Date(surgery.operatingRoom.scheduledDate).toLocaleDateString() %></p>
+              <p><strong>Status:</strong> <span class="badge bg-info"><%= surgery.status %></span></p>
+            </div>
+          </div>
+
+          <hr>
+
+          <!-- Main Results -->
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <div class="card bg-light">
+                <div class="card-header bg-success text-white">
+                  <h5 class="mb-0">Surgeon's Share</h5>
+                </div>
+                <div class="card-body">
+                  <h3 class="text-success text-center mb-3">
+                    <%= breakdown.results.surgeonShare.toLocaleString() %> DA
+                  </h3>
+                  <p class="text-center text-muted">
+                    <%= breakdown.validation.surgeonSharePercentage %>
+                  </p>
+                  <small class="text-muted d-block mt-3">
+                    <strong>Formula:</strong><br>
+                    R × [P(1+U) - (P×TVA/100) - M] - Exceeded Fees
+                  </small>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="card bg-light">
+                <div class="card-header bg-info text-white">
+                  <h5 class="mb-0">Clinic's Share</h5>
+                </div>
+                <div class="card-body">
+                  <h3 class="text-info text-center mb-3">
+                    <%= breakdown.results.clinicShare.toLocaleString() %> DA
+                  </h3>
+                  <p class="text-center text-muted">
+                    <%= breakdown.validation.clinicSharePercentage %>
+                  </p>
+                  <small class="text-muted d-block mt-3">
+                    <strong>Formula:</strong><br>
+                    [(P(1+U) - M) × CR] + M + Exceeded Fees
+                  </small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <hr>
+
+          <!-- Total Summary -->
+          <div class="row mb-4">
+            <div class="col-md-4">
+              <div class="alert alert-light border">
+                <strong>Total (Before VAT):</strong><br>
+                <h5><%= breakdown.results.totalBeforeVAT.toLocaleString() %> DA</h5>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="alert alert-light border">
+                <strong>VAT (<%= breakdown.inputs.TVA %>%):</strong><br>
+                <h5><%= breakdown.results.totalVAT.toLocaleString() %> DA</h5>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="alert alert-success border">
+                <strong>Total (After VAT):</strong><br>
+                <h5><%= breakdown.results.totalAfterVAT.toLocaleString() %> DA</h5>
+              </div>
+            </div>
+          </div>
+
+          <hr>
+
+          <!-- Detailed Breakdown -->
+          <div class="row mb-4">
+            <div class="col-12">
+              <h5 class="mb-3">Input Parameters</h5>
+              <div class="table-responsive">
+                <table class="table table-sm table-bordered">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Parameter</th>
+                      <th>Value</th>
+                      <th>Description</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>P</strong></td>
+                      <td><%= breakdown.inputs.P.toLocaleString() %> DA</td>
+                      <td>Prestation price (excluding VAT)</td>
+                    </tr>
+                    <tr>
+                      <td><strong>U</strong></td>
+                      <td><%= (breakdown.inputs.U * 100).toFixed(1) %>%</td>
+                      <td>Urgency rate (<%= breakdown.inputs.urgencyLevel %>)</td>
+                    </tr>
+                    <tr>
+                      <td><strong>TVA</strong></td>
+                      <td><%= breakdown.inputs.TVA %>%</td>
+                      <td>VAT rate</td>
+                    </tr>
+                    <tr>
+                      <td><strong>M</strong></td>
+                      <td><%= breakdown.inputs.M.toLocaleString() %> DA</td>
+                      <td>Patient-provided materials</td>
+                    </tr>
+                    <tr>
+                      <td><strong>R</strong></td>
+                      <td><%= (breakdown.inputs.R * 100).toFixed(1) %>%</td>
+                      <td>Surgeon's contractual rate</td>
+                    </tr>
+                    <tr>
+                      <td><strong>CR</strong></td>
+                      <td><%= (breakdown.inputs.CR * 100).toFixed(1) %>%</td>
+                      <td>Clinic rate (1 - R)</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Duration and Exceeded Fees -->
+          <div class="row mb-4">
+            <div class="col-12">
+              <h5 class="mb-3">Duration & Exceeded Fees</h5>
+              <div class="table-responsive">
+                <table class="table table-sm table-bordered">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Parameter</th>
+                      <th>Value</th>
+                      <th>Description</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Scheduled Duration</strong></td>
+                      <td><%= breakdown.inputs.scheduledDuration %> min</td>
+                      <td>Planned procedure duration</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Actual Duration</strong></td>
+                      <td><%= breakdown.inputs.actualDuration %> min</td>
+                      <td>Actual procedure duration</td>
+                    </tr>
+                    <tr>
+                      <td><strong>ED (Extra Duration)</strong></td>
+                      <td><%= breakdown.inputs.ED %> min</td>
+                      <td>Actual - Scheduled</td>
+                    </tr>
+                    <tr>
+                      <td><strong>DU (Duration Unit)</strong></td>
+                      <td><%= breakdown.inputs.DU %> min</td>
+                      <td>Unit for calculating exceeded units</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Exceeded Units</strong></td>
+                      <td><%= breakdown.inputs.exceededUnits %></td>
+                      <td>ceil(ED / DU)</td>
+                    </tr>
+                    <tr>
+                      <td><strong>EF (Fee per Unit)</strong></td>
+                      <td><%= breakdown.inputs.EF.toLocaleString() %> DA</td>
+                      <td>Exceeded fee per unit</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Total Exceeded Fee</strong></td>
+                      <td><%= breakdown.calculations.totalExceededFee.toLocaleString() %> DA</td>
+                      <td>Exceeded Units × EF</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <hr>
+
+          <!-- Intermediate Calculations -->
+          <div class="row mb-4">
+            <div class="col-12">
+              <h5 class="mb-3">Intermediate Calculations</h5>
+              <div class="table-responsive">
+                <table class="table table-sm table-bordered">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Calculation</th>
+                      <th>Value</th>
+                      <th>Formula</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Price with Urgency</td>
+                      <td><%= breakdown.calculations.priceWithUrgency.toLocaleString() %> DA</td>
+                      <td>P × (1 + U)</td>
+                    </tr>
+                    <tr>
+                      <td>VAT Amount</td>
+                      <td><%= breakdown.calculations.vatAmount.toLocaleString() %> DA</td>
+                      <td>P × TVA / 100</td>
+                    </tr>
+                    <tr>
+                      <td>Price After VAT</td>
+                      <td><%= breakdown.calculations.priceAfterVAT.toLocaleString() %> DA</td>
+                      <td>P(1+U) - VAT</td>
+                    </tr>
+                    <tr>
+                      <td>Surgeon Base Share</td>
+                      <td><%= breakdown.calculations.surgeonBaseShare.toLocaleString() %> DA</td>
+                      <td>R × (priceAfterVAT)</td>
+                    </tr>
+                    <tr>
+                      <td>Surgeon Material Deduction</td>
+                      <td><%= breakdown.calculations.surgeonMaterialDeduction.toLocaleString() %> DA</td>
+                      <td>R × M</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <hr>
+
+          <!-- Formula Breakdown -->
+          <div class="row">
+            <div class="col-12">
+              <h5 class="mb-3">Formula Breakdown</h5>
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="alert alert-success alert-light border border-success">
+                    <h6 class="alert-heading">Surgeon's Share Formula</h6>
+                    <code>S = R × [P(1+U) - (P×TVA/100) - M] - (EF × Exceeded Units)</code>
+                    <hr>
+                    <p class="mb-0"><small><%= breakdown.breakdown.surgeon.calculation %></small></p>
+                    <hr>
+                    <h5 class="text-success">Result: <%= breakdown.results.surgeonShare.toLocaleString() %> DA</h5>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="alert alert-info alert-light border border-info">
+                    <h6 class="alert-heading">Clinic's Share Formula</h6>
+                    <code>C = [(P(1+U) - M) × CR] + M + (EF × Exceeded Units)</code>
+                    <hr>
+                    <p class="mb-0"><small><%= breakdown.breakdown.clinic.calculation %></small></p>
+                    <hr>
+                    <h5 class="text-info">Result: <%= breakdown.results.clinicShare.toLocaleString() %> DA</h5>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <hr>
+
+          <!-- Validation -->
+          <div class="row">
+            <div class="col-12">
+              <div class="alert alert-info">
+                <h6 class="alert-heading">Validation</h6>
+                <p class="mb-0"><strong><%= breakdown.validation.message %></strong></p>
+                <p class="mb-0 mt-2">Surgeon + Clinic = <%= breakdown.results.totalBeforeVAT.toLocaleString() %> DA ✓</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="row mt-4">
+            <div class="col-12">
+              <a href="/surgeries/<%= surgery._id %>" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Back to Surgery
+              </a>
+              <a href="/surgeries/<%= surgery._id %>/financial-report" class="btn btn-primary">
+                <i class="bi bi-file-pdf"></i> Download Report
+              </a>
+              <a href="/surgeries/<%= surgery._id %>/financial-comparison" class="btn btn-info">
+                <i class="bi bi-graph-up"></i> Compare Scenarios
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .medical-card {
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+  }
+  
+  .medical-card .card-header {
+    padding: 1.5rem;
+    border-radius: 8px 8px 0 0;
+  }
+  
+  code {
+    background-color: #f5f5f5;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 0.85em;
+  }
+  
+  table {
+    margin-bottom: 0;
+  }
+  
+  .alert-light {
+    background-color: #f8f9fa;
+  }
+</style>

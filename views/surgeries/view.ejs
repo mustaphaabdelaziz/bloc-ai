@@ -1,0 +1,230 @@
+<div class="container fade-in-up">
+  <div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+      <h2><i class="bi bi-clipboard2-pulse-fill"></i> Surgery Details - <%= surgery.caseNumber %></h2>
+      <p class="mb-0">Complete case information</p>
+    </div>
+    <div>
+      <a href="/surgeries" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Back to List
+      </a>
+      <% if (surgery.locked) { %>
+        <span class="badge bg-danger ms-2"><i class="bi bi-lock-fill"></i> LOCKED</span>
+      <% } else { %>
+        <span class="badge bg-success ms-2"><i class="bi bi-unlock"></i> UNLOCKED</span>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-8">
+      <!-- Patient Information -->
+      <div class="card medical-card mb-3">
+        <div class="card-header medical-card-header">
+          <i class="bi bi-person-hearts"></i> Patient Information
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <p><strong>Name:</strong> <%= surgery.patient?.firstName %> <%= surgery.patient?.lastName %></p>
+              <p><strong>MRN:</strong> <%= surgery.patient?.medicalRecordNumber %></p>
+              <p><strong>DOB:</strong> <%= surgery.patient?.dateOfBirth?.toLocaleDateString() %></p>
+            </div>
+            <div class="col-md-6">
+              <p><strong>Gender:</strong> <%= surgery.patient?.gender %></p>
+              <p><strong>Blood Type:</strong> <span class="badge bg-danger"><%= surgery.patient?.bloodType || 'N/A' %></span></p>
+              <p><strong>Phone:</strong> <%= surgery.patient?.contactInfo?.phone %></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pre-Operative Information -->
+      <div class="card medical-card mb-3">
+        <div class="card-header medical-card-header">
+          <i class="bi bi-clipboard-check"></i> Pre-Operative Information
+        </div>
+        <div class="card-body">
+          <p><strong>Primary Diagnosis:</strong> <%= surgery.preOperative?.diagnosis?.primary %></p>
+          <p><strong>Planned Procedure:</strong> <%= surgery.preOperative?.plannedProcedure?.designation %></p>
+          <p><strong>Procedure Code:</strong> <%= surgery.preOperative?.plannedProcedure?.code %></p>
+          <p><strong>Estimated Duration:</strong> <%= surgery.preOperative?.estimatedDuration %> minutes</p>
+          <p><strong>Urgency:</strong> <span class="badge <%= surgery.preOperative?.urgency === 'emergency' ? 'bg-danger' : 'bg-primary' %>"><%= surgery.preOperative?.urgency %></span></p>
+          <p><strong>Anesthesia Type:</strong> <%= surgery.preOperative?.anesthesiaType %></p>
+        </div>
+      </div>
+
+      <!-- Surgical Team -->
+      <div class="card medical-card mb-3">
+        <div class="card-header medical-card-header">
+          <i class="bi bi-people-fill"></i> Surgical Team
+        </div>
+        <div class="card-body">
+          <p><strong>Primary Surgeon:</strong> Dr. <%= surgery.surgicalTeam?.primarySurgeon?.firstName %> <%= surgery.surgicalTeam?.primarySurgeon?.lastName %></p>
+          <p><strong>Anesthesiologist:</strong> <%= surgery.surgicalTeam?.anesthesiologist?.firstName %> <%= surgery.surgicalTeam?.anesthesiologist?.lastName %></p>
+          <p><strong>Scrub Nurse:</strong> <%= surgery.surgicalTeam?.scrubNurse?.firstName %> <%= surgery.surgicalTeam?.scrubNurse?.lastName %></p>
+          <p><strong>Circulating Nurse:</strong> <%= surgery.surgicalTeam?.circulatingNurse?.firstName %> <%= surgery.surgicalTeam?.circulatingNurse?.lastName %></p>
+          
+          <% if (surgery.surgicalTeam?.additionalStaff?.length > 0) { %>
+            <hr>
+            <h6>Additional Staff:</h6>
+            <ul>
+              <% surgery.surgicalTeam.additionalStaff.forEach(member => { %>
+                <li><%= member.staff?.firstName %> <%= member.staff?.lastName %> - <%= member.role %> ($<%= member.rateAtSurgery %>/hr)</li>
+              <% }) %>
+            </ul>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Operating Room & Schedule -->
+      <div class="card medical-card mb-3">
+        <div class="card-header medical-card-header">
+          <i class="bi bi-door-open"></i> Operating Room & Schedule
+        </div>
+        <div class="card-body">
+          <p><strong>Operating Room:</strong> <%= surgery.operatingRoom?.room?.roomNumber %> - <%= surgery.operatingRoom?.room?.name %></p>
+          <p><strong>Room Type:</strong> <%= surgery.operatingRoom?.room?.type %></p>
+          <p><strong>Scheduled Date:</strong> <%= surgery.operatingRoom?.scheduledDate?.toLocaleDateString() %></p>
+          <p><strong>Scheduled Start:</strong> <%= surgery.operatingRoom?.scheduledStartTime ? new Date(surgery.operatingRoom.scheduledStartTime).toLocaleTimeString() : 'N/A' %></p>
+          <p><strong>Scheduled End:</strong> <%= surgery.operatingRoom?.scheduledEndTime ? new Date(surgery.operatingRoom.scheduledEndTime).toLocaleTimeString() : 'N/A' %></p>
+          
+          <% if (surgery.intraOperative?.actualStartTime) { %>
+            <hr>
+            <p><strong>Actual Start:</strong> <%= new Date(surgery.intraOperative.actualStartTime).toLocaleString() %></p>
+          <% } %>
+          <% if (surgery.intraOperative?.actualEndTime) { %>
+            <p><strong>Actual End:</strong> <%= new Date(surgery.intraOperative.actualEndTime).toLocaleString() %></p>
+            <% if (surgery.actualDuration) { %>
+              <p><strong>Actual Duration:</strong> <%= surgery.actualDuration %> minutes</p>
+            <% } %>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Consumed Materials -->
+      <div class="card medical-card mb-3">
+        <div class="card-header medical-card-header">
+          <i class="bi bi-box-seam"></i> Consumed Materials
+        </div>
+        <div class="card-body">
+          <% if (surgery.consumedMaterials?.length > 0) { %>
+            <table class="table table-sm">
+              <thead>
+                <tr>
+                  <th>Material</th>
+                  <th>Code</th>
+                  <th>Quantity</th>
+                  <th>Price (at surgery)</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% surgery.consumedMaterials.forEach(item => { %>
+                <tr>
+                  <td><%= item.material?.name %></td>
+                  <td><%= item.material?.code %></td>
+                  <td><%= item.quantity %></td>
+                  <td><%= formatPrice(item.priceAtSurgery) %></td>
+                  <td><%= formatCost(item.quantity * item.priceAtSurgery) %></td>
+                </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          <% } else { %>
+            <p class="text-muted">No materials recorded</p>
+          <% } %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-md-4">
+      <!-- Status Card -->
+      <div class="card medical-card mb-3">
+        <div class="card-header medical-card-header">
+          <i class="bi bi-info-circle"></i> Status
+        </div>
+        <div class="card-body text-center">
+          <h4>
+            <% if (surgery.status === 'scheduled') { %>
+              <span class="badge bg-primary">Scheduled</span>
+            <% } else if (surgery.status === 'in-progress') { %>
+              <span class="badge bg-warning">In Progress</span>
+            <% } else if (surgery.status === 'completed') { %>
+              <span class="badge bg-success">Completed</span>
+            <% } else if (surgery.status === 'cancelled') { %>
+              <span class="badge bg-danger">Cancelled</span>
+            <% } else { %>
+              <span class="badge bg-secondary"><%= surgery.status %></span>
+            <% } %>
+          </h4>
+          <hr>
+          <p><strong>Created:</strong><br><%= surgery.createdAt?.toLocaleString() %></p>
+          <p><strong>Last Updated:</strong><br><%= surgery.updatedAt?.toLocaleString() %></p>
+        </div>
+      </div>
+
+      <!-- Financial Snapshot -->
+      <div class="card medical-card mb-3">
+        <div class="card-header medical-card-header">
+          <i class="bi bi-cash-stack"></i> Financial Snapshot
+        </div>
+        <div class="card-body">
+          <p><strong>Surgeon Contract:</strong> <%= surgery.financialSnapshot?.surgeonContractType %></p>
+          <p><strong>Surgeon Rate:</strong> <%= formatHourlyRate(surgery.financialSnapshot?.surgeonRate) %></p>
+          <p><strong>Procedure Price:</strong> <%= formatPrice(surgery.financialSnapshot?.procedurePrice) %></p>
+          <hr>
+          <h6>Staff Costs:</h6>
+          <% if (surgery.financialSnapshot?.staffRates?.length > 0) { %>
+            <ul class="list-unstyled">
+              <% surgery.financialSnapshot.staffRates.forEach(sr => { %>
+                <li><small><%= sr.role %>: <%= formatHourlyRate(sr.hourlyRate) %></small></li>
+              <% }) %>
+            </ul>
+          <% } else { %>
+            <small class="text-muted">No staff rates recorded</small>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="card medical-card">
+        <div class="card-header medical-card-header">
+          <i class="bi bi-gear"></i> Actions
+        </div>
+        <div class="card-body d-grid gap-2">
+          <% if (!surgery.locked) { %>
+            <button class="btn btn-medical-warning" data-bs-toggle="modal" data-bs-target="#updateStatusModal" data-id="<%= surgery._id %>" data-status="<%= surgery.status %>">
+              <i class="bi bi-pencil"></i> Update Status
+            </button>
+            <form action="/surgeries/lock" method="POST">
+              <input type="hidden" name="id" value="<%= surgery._id %>">
+              <button type="submit" class="btn btn-warning w-100">
+                <i class="bi bi-lock"></i> Lock Surgery
+              </button>
+            </form>
+          <% } else { %>
+            <% if (currentUser.role === 'admin') { %>
+              <form action="/surgeries/unlock" method="POST">
+                <input type="hidden" name="id" value="<%= surgery._id %>">
+                <button type="submit" class="btn btn-success w-100">
+                  <i class="bi bi-unlock"></i> Unlock Surgery (Admin)
+                </button>
+              </form>
+            <% } else { %>
+              <div class="alert alert-warning">
+                <i class="bi bi-lock-fill"></i> Surgery is locked. Contact admin to unlock.
+              </div>
+            <% } %>
+          <% } %>
+          <a href="/surgeries" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to List
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('update-status') %>
